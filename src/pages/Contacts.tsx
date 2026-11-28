@@ -80,7 +80,7 @@ const Contacts = () => {
                       <TableRow key={contact.id ?? contact.email ?? contact.name} role="row" className={cn("table-row-lift", stackedTable.row)}>
                         <TableCell role="cell" data-label={t("colName")} className={cn(stackedTable.cell, "col-span-2 break-words font-medium")}>{contact.name}</TableCell>
                         <TableCell role="cell" data-label={t("colEmail")} className={cn(stackedTable.cell, "col-span-2 break-all md:break-normal")}>{contact.email}</TableCell>
-                        <TableCell role="cell" data-label={t("colPhone")} className={stackedTable.cell}>{maskPhone(contact.phone ?? "")}</TableCell>
+                        <TableCell role="cell" data-label={t("colPhone")} className={cn(stackedTable.cell, "whitespace-nowrap")}>{maskPhone(contact.phone ?? "")}</TableCell>
                         <TableCell role="cell" className={cn(stackedTable.fullCell, "text-right")}>
                           <div className="flex justify-end gap-2">
                             <Button

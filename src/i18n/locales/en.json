@@ -13,7 +13,8 @@
       "budgets": "Budgets",
       "portfolio": "Portfolio",
       "reports": "Reports",
-      "account": "My account"
+      "account": "My account",
+      "quickAccess": "Quick access"
     },
     "loadingData": "Loading data...",
     "loadErrorTitle": "Could not load",
