@@ -1,6 +1,7 @@
 import { ExpensePieChart } from "@/components/charts/ExpensePieChart";
 import { MonthNavigator } from "@/components/dashboard/MonthNavigator";
 import { Header } from "@/components/layout/Header";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { HideValuesToggle } from "@/components/layout/HideValuesToggle";
 import { TransactionFormDialog } from "@/components/transactions/TransactionFormDialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -70,23 +71,22 @@ const Dashboard = () => {
     <div className="page-shell">
       <Header />
       <main className="container mx-auto px-4 py-8 lg:py-10">
-        <div className="flex items-center justify-between mb-8">
-          <div className="rounded-3xl border border-glass bg-card/70 backdrop-blur-md px-6 py-6 shadow-medium reveal-up flex-1 mr-4">
-            <h2 className="text-3xl lg:text-4xl font-bold text-foreground mb-2">{t("title")}</h2>
-            <p className="text-muted-foreground text-base">{t("subtitle")}</p>
-          </div>
-
-          <TransactionFormDialog
-            open={isDialogOpen}
-            onOpenChange={onOpenChange}
-            onPrepareNew={() => void getAllContact()}
-            onSubmit={submitTransaction}
-            contacts={contacts}
-            editingTransaction={editingTransaction}
-            defaultValues={transactionDefaults}
-            categoryOptions={TRANSACTION_CATEGORY_OPTIONS}
-          />
-        </div>
+        <PageHeader
+          title={t("title")}
+          subtitle={t("subtitle")}
+          action={
+            <TransactionFormDialog
+              open={isDialogOpen}
+              onOpenChange={onOpenChange}
+              onPrepareNew={() => void getAllContact()}
+              onSubmit={submitTransaction}
+              contacts={contacts}
+              editingTransaction={editingTransaction}
+              defaultValues={transactionDefaults}
+              categoryOptions={TRANSACTION_CATEGORY_OPTIONS}
+            />
+          }
+        />
 
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <MonthNavigator label={monthLabel} onPreviousMonth={goToPreviousMonth} onNextMonth={goToNextMonth} />

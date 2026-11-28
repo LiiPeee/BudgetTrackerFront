@@ -3,6 +3,7 @@ import { BudgetFormDialog } from "@/components/budgets/BudgetFormDialog";
 import { BudgetsPaginatedTable } from "@/components/budgets/BudgetsPaginatedTable";
 import { MonthNavigator } from "@/components/dashboard/MonthNavigator";
 import { Header } from "@/components/layout/Header";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { ErrorStateCard } from "@/components/ui/async-state";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -49,23 +50,22 @@ const Budgets = () => {
       <Header />
 
       <main className="container mx-auto px-4 py-8 lg:py-10">
-        <div className="mb-8 flex items-center justify-between">
-          <div className="mr-4 flex-1 rounded-3xl border border-glass bg-card/70 px-6 py-6 shadow-medium backdrop-blur-md">
-            <h2 className="mb-2 text-3xl font-bold text-foreground lg:text-4xl">{t("pageTitle")}</h2>
-            <p className="text-base text-muted-foreground">{t("pageSubtitle")}</p>
-          </div>
-
-          <div data-tour="new-budget">
-            <BudgetFormDialog
-              open={isDialogOpen}
-              onOpenChange={setIsDialogOpen}
-              onSubmit={submitBudget}
-              categoryOptions={TRANSACTION_CATEGORY_OPTIONS}
-              month={month}
-              year={year}
-            />
-          </div>
-        </div>
+        <PageHeader
+          title={t("pageTitle")}
+          subtitle={t("pageSubtitle")}
+          action={
+            <div data-tour="new-budget">
+              <BudgetFormDialog
+                open={isDialogOpen}
+                onOpenChange={setIsDialogOpen}
+                onSubmit={submitBudget}
+                categoryOptions={TRANSACTION_CATEGORY_OPTIONS}
+                month={month}
+                year={year}
+              />
+            </div>
+          }
+        />
 
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <MonthNavigator label={monthLabel} onPreviousMonth={goToPreviousMonth} onNextMonth={goToNextMonth} />
