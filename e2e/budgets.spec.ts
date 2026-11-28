@@ -34,7 +34,9 @@ test.describe("orçamentos", () => {
     // O mesmo orçamento de novo é recusado.
     await createBudget(page, { category: "Lazer", ...next, limit: 300 });
     await expect(notice(page, "Já existe um orçamento para essa categoria nesse mês.")).toBeVisible();
+    // O formulário está preenchido: fechar pede confirmação.
     await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Descartar" }).click();
     await expect(dataRows(table).filter({ hasText: "Lazer" })).toHaveCount(1);
 
     // Neste mês já há 150 gastos em Alimentação: um limite de 100 fica estourado.
