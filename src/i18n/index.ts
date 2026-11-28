@@ -36,7 +36,7 @@ i18n
     },
     // Resources are bundled, so initialize synchronously and skip Suspense — t() is
     // usable on first render (and deterministic in tests).
-    initImmediate: false,
+    initAsync: false,
     returnNull: false,
     react: { useSuspense: false },
   });

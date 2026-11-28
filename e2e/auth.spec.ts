@@ -47,6 +47,8 @@ test.describe("autenticação", () => {
 
     await page.goto("/auth");
     await page.getByRole("link", { name: "Esqueceu sua senha?" }).click();
+    // A tela de login também tem um campo "Email": esperar a nova tela antes de digitar.
+    await expect(page.getByRole("heading", { name: "Recuperar Senha" })).toBeVisible();
     await page.getByLabel("Email").fill(account.email);
     await page.getByRole("button", { name: "Enviar código de recuperação" }).click();
     await expect(page).toHaveURL(/\/reset-code\?email=/);
