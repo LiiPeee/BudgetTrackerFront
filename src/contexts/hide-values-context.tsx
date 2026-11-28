@@ -1,4 +1,5 @@
 import { getScopedItem, setScopedItem } from "@/lib/scoped-storage";
+import { platform } from "@/platform";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 const HIDE_VALUES_STORAGE_KEY = "hideValues";
@@ -19,6 +20,8 @@ export function HideValuesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setScopedItem(HIDE_VALUES_STORAGE_KEY, String(isHidden));
+    // Quem esconde os valores também não os quer na troca de aplicativos.
+    void platform.screenPrivacy.setHidden(isHidden);
   }, [isHidden]);
 
   return (
