@@ -1,3 +1,4 @@
+import { BottomNav } from "@/components/layout/BottomNav";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -31,7 +32,8 @@ export const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-glass bg-card/70 backdrop-blur-xl shadow-soft">
+    <>
+    <header className="sticky top-[var(--safe-top)] z-40 border-b border-glass bg-card/70 backdrop-blur-xl shadow-soft">
       <div className="container mx-auto px-4 py-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-8">
           <Link to="/dashboard" className="flex items-center gap-2">
@@ -83,7 +85,7 @@ export const Header = () => {
                 <Menu className="w-5 h-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-72 bg-card/95 backdrop-blur-xl">
+            <SheetContent side="left" className="w-72 bg-card/95 pt-[calc(1.5rem+var(--safe-top))] backdrop-blur-xl">
               <div className="flex items-center gap-2 mb-8 mt-2">
                 <div className="w-10 h-10 rounded-xl bg-gradient-hero flex items-center justify-center shadow-soft">
                   <span className="text-white font-bold text-xl">F</span>
@@ -114,7 +116,7 @@ export const Header = () => {
                 </Link>
               </nav>
 
-              <div className="absolute bottom-6 left-4 right-4 flex items-center gap-2">
+              <div className="absolute bottom-[calc(1.5rem+var(--safe-bottom))] left-4 right-4 flex items-center gap-2">
                 <ThemeToggle className="rounded-xl border border-border" />
                 <Button
                   variant="outline"
@@ -131,5 +133,7 @@ export const Header = () => {
         </div>
       </div>
     </header>
+    <BottomNav />
+    </>
   );
 };

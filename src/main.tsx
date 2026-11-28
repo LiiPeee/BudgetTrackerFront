@@ -3,6 +3,14 @@ import { createRoot } from "react-dom/client";
 import { loadSession } from "@/lib/token-store";
 import { registerNativeAdapters } from "@/platform/native/register";
 import App from "./App.tsx";
+import "@fontsource/outfit/400.css";
+import "@fontsource/outfit/500.css";
+import "@fontsource/outfit/600.css";
+import "@fontsource/outfit/700.css";
+import "@fontsource/outfit/800.css";
+import "@fontsource/space-grotesk/500.css";
+import "@fontsource/space-grotesk/600.css";
+import "@fontsource/space-grotesk/700.css";
 import "./i18n";
 import "./index.css";
 
