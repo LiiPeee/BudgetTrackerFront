@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -251,5 +250,37 @@ All colors MUST be HSL.
       transition: none !important;
       transform: none !important;
     }
+  }
+}
+
+/*
+ * Barras do aparelho: no app, o conteúdo vai até as bordas. O Capacitor informa as medidas nas
+ * variáveis --safe-area-inset-*; no navegador valem os env(), normalmente zero.
+ */
+:root {
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+}
+
+body {
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+
+/* Fundo atrás da barra de status, para o conteúdo não passar por baixo do relógio. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--safe-top);
+  background: hsl(var(--card));
+  z-index: 45;
+}
+
+/* Espaço para a navegação inferior não cobrir o fim da página. */
+@media (max-width: 767px) {
+  body:has(.bottom-nav) {
+    padding-bottom: calc(3.5rem + var(--safe-bottom));
   }
 }

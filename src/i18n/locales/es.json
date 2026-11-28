@@ -13,7 +13,8 @@
       "budgets": "Presupuestos",
       "portfolio": "Cartera",
       "reports": "Informes",
-      "account": "Mi cuenta"
+      "account": "Mi cuenta",
+      "quickAccess": "Acceso rápido"
     },
     "loadingData": "Cargando datos...",
     "loadErrorTitle": "No fue posible cargar",
