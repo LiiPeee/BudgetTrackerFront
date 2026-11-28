@@ -13,7 +13,9 @@ const SCREENSHOTS = "test-results/android";
 const adb = (...args: string[]) => execFileSync("adb", args, { maxBuffer: 20 * 1024 * 1024 });
 const shell = (command: string) => adb("shell", command).toString();
 
-function screenshot(name: string) {
+async function screenshot(page: Page, name: string) {
+  // As telas entram com uma transição; a foto espera ela terminar.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
   mkdirSync(SCREENSHOTS, { recursive: true });
   writeFileSync(`${SCREENSHOTS}/${name}.png`, adb("exec-out", "screencap", "-p"));
 }
@@ -69,21 +71,24 @@ test("abre, entra e respeita a barra de status", async () => {
     localStorage.setItem(`product-tour-done:${id}`, "true");
   }, accountId);
   await page.reload();
-  screenshot("1-login");
+  await expect(page.getByLabel("Email")).toBeVisible();
+  await screenshot(page, "1-login");
 
   await page.getByLabel("Email").fill(account.email);
   await page.getByLabel("Senha", { exact: true }).fill(account.password);
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
-  screenshot("2-dashboard");
+  await screenshot(page, "2-dashboard");
 
-  // De ponta a ponta na tela (Android 15): o cabeçalho tem que começar abaixo do relógio.
+  // Nada pode ficar embaixo do relógio. O Capacitor resolve de um de dois jeitos, conforme a versão
+  // da WebView: encolhe a WebView ou informa as medidas ao CSS.
   const layout = await page.evaluate(() => ({
-    inset: Number.parseFloat(getComputedStyle(document.body).paddingTop),
+    cssInset: Number.parseFloat(getComputedStyle(document.body).paddingTop),
+    shrunkBy: window.screen.height - window.innerHeight,
     headerTop: document.querySelector("header")!.getBoundingClientRect().top,
   }));
-  expect(layout.inset).toBeGreaterThan(0);
-  expect(layout.headerTop).toBeGreaterThanOrEqual(layout.inset - 1);
+  expect(layout.cssInset + layout.shrunkBy, JSON.stringify(layout)).toBeGreaterThan(0);
+  expect(layout.headerTop).toBeGreaterThanOrEqual(layout.cssInset - 1);
 });
 
 test("E21 fechar e reabrir o app continua conectado", async () => {
@@ -101,7 +106,7 @@ test("botão voltar fecha o formulário sem sair da tela", async () => {
   await page.getByRole("button", { name: "Nova Transação" }).click();
   const dialog = page.getByRole("dialog", { name: "Nova Transação" });
   await expect(dialog).toBeVisible();
-  screenshot("3-formulario");
+  await screenshot(page, "3-formulario");
 
   // Se o teclado estiver aberto, o primeiro toque só o fecha.
   await expect(async () => {
@@ -117,7 +122,7 @@ test("exportar CSV abre o compartilhamento do sistema", async () => {
   await page.getByRole("button", { name: "Exportar CSV" }).click();
 
   await expect.poll(() => shell("dumpsys activity activities"), { timeout: 30_000 }).toMatch(/ChooserActivity/);
-  screenshot("4-compartilhar");
+  await screenshot(page, "4-compartilhar");
   shell("input keyevent KEYCODE_BACK");
 });
 
@@ -128,7 +133,7 @@ test("E19 modo avião mostra o aviso, que some quando a rede volta", async () =>
 
   shell("cmd connectivity airplane-mode enable");
   await expect(banner).toBeVisible({ timeout: 30_000 });
-  screenshot("5-sem-conexao");
+  await screenshot(page, "5-sem-conexao");
 
   shell("cmd connectivity airplane-mode disable");
   await expect(banner).toBeHidden({ timeout: 60_000 });
