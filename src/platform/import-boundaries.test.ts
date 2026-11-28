@@ -11,6 +11,11 @@ async function errorsFor(filePath: string, code: string) {
 const capacitorImport = 'import { Preferences } from "@capacitor/preferences";\nexport const store = Preferences;\n';
 
 describe("fronteiras de importação", () => {
+  // Carregar o ESLint e a configuração leva segundos com a suíte toda rodando; acontece uma vez só.
+  beforeAll(async () => {
+    await eslint.lintText("export {};", { filePath: "src/warm-up.ts" });
+  }, 60_000);
+
   it.each(["src/pages/Dashboard.tsx", "src/hooks/use-anything.ts", "src/platform/web/token-store.ts", "src/platform/ports/token-store.ts"])(
     "%s não pode importar o Capacitor",
     async (filePath) => {

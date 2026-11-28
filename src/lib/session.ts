@@ -44,6 +44,8 @@ export function getCurrentAccountId(): number | null {
   if (!payload) return null;
 
   for (const candidate of [
+    // Nome que a API emite (ClaimTypes.NameIdentifier).
+    payload["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"],
     payload.accountId,
     payload.account_id,
     payload.AccountId,
