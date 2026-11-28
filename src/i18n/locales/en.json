@@ -34,7 +34,11 @@
     "goHome": "Return to home",
     "offlineBanner": "No internet connection. Data will load again when it comes back.",
     "updateTitle": "Update the app",
-    "updateDescription": "This version is no longer supported. Install the latest version to continue. Your data is safe."
+    "updateDescription": "This version is no longer supported. Install the latest version to continue. Your data is safe.",
+    "discardTitle": "Discard changes?",
+    "discardDescription": "What you typed in this form will be lost.",
+    "keepEditing": "Keep editing",
+    "discard": "Discard"
   },
   "auth": {
     "welcome": "Welcome",

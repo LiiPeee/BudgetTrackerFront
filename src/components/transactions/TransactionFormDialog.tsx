@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useDiscardGuard } from "@/components/ui/use-discard-guard";
 import { Form } from "@/components/ui/form";
 import { FormSelectField } from "@/components/ui/form-select-field";
 import { FormTextField } from "@/components/ui/form-text-field";
@@ -66,115 +67,119 @@ export function TransactionFormDialog({
     if (open) form.reset(defaultValues);
   }, [open, defaultValues, form]);
 
-  const handleOpenChange = (next: boolean) => {
-    if (isSubmitting) return;
-    onOpenChange(next);
-  };
+  const { handleOpenChange, confirmation } = useDiscardGuard({
+    isDirty: form.formState.isDirty,
+    isSubmitting,
+    onOpenChange,
+  });
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
-        <Button className="gap-2" onClick={onPrepareNew}>
-          <Plus className="w-4 h-4" />
-          {t("newTransaction")}
-        </Button>
-      </DialogTrigger>
+    <>
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogTrigger asChild>
+          <Button className="gap-2" onClick={onPrepareNew}>
+            <Plus className="w-4 h-4" />
+            {t("newTransaction")}
+          </Button>
+        </DialogTrigger>
 
-      <DialogContent className="border-glass bg-card/90 backdrop-blur-md">
-        <DialogHeader>
-          <DialogTitle>{editingTransaction ? t("editTransaction") : t("newTransaction")}</DialogTitle>
-          <DialogDescription>
-            {editingTransaction ? t("editDescription") : t("newDescription")}
-          </DialogDescription>
-        </DialogHeader>
+        <DialogContent className="border-glass bg-card/90 backdrop-blur-md">
+          <DialogHeader>
+            <DialogTitle>{editingTransaction ? t("editTransaction") : t("newTransaction")}</DialogTitle>
+            <DialogDescription>
+              {editingTransaction ? t("editDescription") : t("newDescription")}
+            </DialogDescription>
+          </DialogHeader>
 
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormTextField control={form.control} name="transactionName" label={t("fieldName")} placeholder={t("fieldNamePlaceholder")} />
-            <FormTextField control={form.control} name="description" label={t("fieldDescription")} placeholder={t("fieldDescriptionPlaceholder")} />
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormTextField control={form.control} name="transactionName" label={t("fieldName")} placeholder={t("fieldNamePlaceholder")} />
+              <FormTextField control={form.control} name="description" label={t("fieldDescription")} placeholder={t("fieldDescriptionPlaceholder")} />
 
-            <FormSelectField
-              control={form.control}
-              name="paid"
-              label={t("fieldPaid")}
-              placeholder={t("select")}
-              options={[
-                { value: "Sim", label: t("yes") },
-                { value: "Não", label: t("no") },
-              ]}
-            />
+              <FormSelectField
+                control={form.control}
+                name="paid"
+                label={t("fieldPaid")}
+                placeholder={t("select")}
+                options={[
+                  { value: "Sim", label: t("yes") },
+                  { value: "Não", label: t("no") },
+                ]}
+              />
 
-            <FormSelectField
-              control={form.control}
-              name="contactName"
-              label={t("fieldContact")}
-              placeholder={t("select")}
-              options={contactNames.map((name) => ({ value: name, label: name }))}
-            />
+              <FormSelectField
+                control={form.control}
+                name="contactName"
+                label={t("fieldContact")}
+                placeholder={t("select")}
+                options={contactNames.map((name) => ({ value: name, label: name }))}
+              />
 
-            {!editingTransaction && (
-              <>
-                <FormTextField control={form.control} name="numberOfInstallment" label={t("fieldInstallments")} placeholder={t("fieldInstallmentsPlaceholder")} />
-                <FormTextField control={form.control} name="dateOfInstallment" label={t("fieldInstallmentDate")} placeholder={t("fieldInstallmentDatePlaceholder")} />
-                {hasInstallments && (
-                  <FormSelectField control={form.control} name="firstInstallment" label={t("fieldFirstInstallment")} options={firstInstallmentOptions} />
-                )}
-              </>
-            )}
+              {!editingTransaction && (
+                <>
+                  <FormTextField control={form.control} name="numberOfInstallment" label={t("fieldInstallments")} placeholder={t("fieldInstallmentsPlaceholder")} />
+                  <FormTextField control={form.control} name="dateOfInstallment" label={t("fieldInstallmentDate")} placeholder={t("fieldInstallmentDatePlaceholder")} />
+                  {hasInstallments && (
+                    <FormSelectField control={form.control} name="firstInstallment" label={t("fieldFirstInstallment")} options={firstInstallmentOptions} />
+                  )}
+                </>
+              )}
 
-            <FormSelectField
-              control={form.control}
-              name="recurrence"
-              label={t("fieldRecurrence")}
-              placeholder={t("selectShort")}
-              options={[
-                { value: "NONE", label: t("recurrenceNone") },
-                { value: "DAILY", label: t("recurrenceDaily") },
-                { value: "BIWEEKLY", label: t("recurrenceBiweekly") },
-                { value: "MONTHLY", label: t("recurrenceMonthly") },
-                { value: "OCCASIONALLY", label: t("recurrenceOccasionally") },
-              ]}
-            />
+              <FormSelectField
+                control={form.control}
+                name="recurrence"
+                label={t("fieldRecurrence")}
+                placeholder={t("selectShort")}
+                options={[
+                  { value: "NONE", label: t("recurrenceNone") },
+                  { value: "DAILY", label: t("recurrenceDaily") },
+                  { value: "BIWEEKLY", label: t("recurrenceBiweekly") },
+                  { value: "MONTHLY", label: t("recurrenceMonthly") },
+                  { value: "OCCASIONALLY", label: t("recurrenceOccasionally") },
+                ]}
+              />
 
-            <FormTextField control={form.control} name="amount" label={t(isInstallment ? "fieldInstallmentAmount" : "fieldAmount")} type="number" step="0.01" placeholder={t("fieldAmountPlaceholder")} />
+              <FormTextField control={form.control} name="amount" label={t(isInstallment ? "fieldInstallmentAmount" : "fieldAmount")} type="number" step="0.01" placeholder={t("fieldAmountPlaceholder")} />
 
-            {installmentSummary && (
-              <p role="status" className="-mt-2 text-sm font-medium text-muted-foreground">
-                {t("installmentTotal", {
-                  installments: installmentSummary.installments,
-                  amount: formatBRL(installmentSummary.amount),
-                  total: formatBRL(installmentSummary.total),
-                })}
-              </p>
-            )}
+              {installmentSummary && (
+                <p role="status" className="-mt-2 text-sm font-medium text-muted-foreground">
+                  {t("installmentTotal", {
+                    installments: installmentSummary.installments,
+                    amount: formatBRL(installmentSummary.amount),
+                    total: formatBRL(installmentSummary.total),
+                  })}
+                </p>
+              )}
 
-            <FormSelectField
-              control={form.control}
-              name="type"
-              label={t("fieldType")}
-              placeholder={t("select")}
-              options={[
-                { value: "Income", label: t("typeIncome") },
-                { value: "Expense", label: t("typeExpense") },
-              ]}
-            />
+              <FormSelectField
+                control={form.control}
+                name="type"
+                label={t("fieldType")}
+                placeholder={t("select")}
+                options={[
+                  { value: "Income", label: t("typeIncome") },
+                  { value: "Expense", label: t("typeExpense") },
+                ]}
+              />
 
-            <FormSelectField
-              control={form.control}
-              name="category"
-              label={t("fieldCategory")}
-              placeholder={t("fieldCategoryPlaceholder")}
-              options={categoryOptions.map((category) => ({ value: category, label: t(`categories.${toCategoryKey(category)}`) }))}
-            />
+              <FormSelectField
+                control={form.control}
+                name="category"
+                label={t("fieldCategory")}
+                placeholder={t("fieldCategoryPlaceholder")}
+                options={categoryOptions.map((category) => ({ value: category, label: t(`categories.${toCategoryKey(category)}`) }))}
+              />
 
-            <FormTextField control={form.control} name="subCategory" label={t("fieldSubCategory")} placeholder={t("fieldSubCategoryPlaceholder")} />
+              <FormTextField control={form.control} name="subCategory" label={t("fieldSubCategory")} placeholder={t("fieldSubCategoryPlaceholder")} />
 
-            <LoadingButton type="submit" className="w-full" isLoading={isSubmitting} loadingText={t("saving")}>
-              {editingTransaction ? t("update") : t("create")}
-            </LoadingButton>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+              <LoadingButton type="submit" className="w-full" isLoading={isSubmitting} loadingText={t("saving")}>
+                {editingTransaction ? t("update") : t("create")}
+              </LoadingButton>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+      {confirmation}
+    </>
   );
 }

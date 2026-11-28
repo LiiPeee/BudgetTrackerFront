@@ -34,7 +34,11 @@
     "goHome": "Volver al inicio",
     "offlineBanner": "Sin conexión a internet. Los datos volverán a cargar cuando regrese.",
     "updateTitle": "Actualiza la app",
-    "updateDescription": "Esta versión ya no es compatible. Instala la versión más reciente para continuar. Tus datos están guardados."
+    "updateDescription": "Esta versión ya no es compatible. Instala la versión más reciente para continuar. Tus datos están guardados.",
+    "discardTitle": "¿Descartar los cambios?",
+    "discardDescription": "Se perderá lo que escribiste en este formulario.",
+    "keepEditing": "Seguir editando",
+    "discard": "Descartar"
   },
   "auth": {
     "welcome": "Bienvenido",

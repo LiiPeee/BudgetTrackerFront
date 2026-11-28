@@ -106,6 +106,10 @@ export class AccountApi {
     );
   }
 
+  async createBudget(data: { month: number; year: number; categoryName: string; limitAmount: number }): Promise<void> {
+    await ok(await this.post("/BudgetLimit/Create", data), "BudgetLimit/Create");
+  }
+
   async createTransaction(data: TransactionData): Promise<void> {
     await ok(
       await this.post("/Transaction/Create", {
