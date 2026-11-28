@@ -1,0 +1,135 @@
+// O app de verdade no Android. O Playwright controla a WebView; o que é do sistema (fechar o app,
+// botão voltar, modo avião, menu de compartilhamento) vai por adb.
+import { _android, type AndroidDevice, expect, type Page, test } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { type Account, AccountApi, accountIdFromToken, createVerifiedAccount, signInByApi } from "../support/api";
+import { API_PORT } from "../support/env";
+
+const APP = "app.budgettracker.mobile";
+const APK = "android/app/build/outputs/apk/debug/app-debug.apk";
+const SCREENSHOTS = "test-results/android";
+
+const adb = (...args: string[]) => execFileSync("adb", args, { maxBuffer: 20 * 1024 * 1024 });
+const shell = (command: string) => adb("shell", command).toString();
+
+function screenshot(name: string) {
+  mkdirSync(SCREENSHOTS, { recursive: true });
+  writeFileSync(`${SCREENSHOTS}/${name}.png`, adb("exec-out", "screencap", "-p"));
+}
+
+let device: AndroidDevice;
+let account: Account;
+
+/** Abre o app (ou volta a ele) e devolve a página da WebView. */
+async function launch(): Promise<Page> {
+  shell(`am start -W -n ${APP}/.MainActivity`);
+  const view = await device.webView({ pkg: APP }, { timeout: 60_000 });
+  const page = await view.page();
+  await page.waitForLoadState("domcontentloaded");
+  return page;
+}
+
+async function closeApp(): Promise<void> {
+  shell(`am force-stop ${APP}`);
+  await expect.poll(() => device.webViews().filter((view) => view.pkg() === APP).length).toBe(0);
+}
+
+test.describe.configure({ mode: "serial" });
+
+test.beforeAll(async ({ playwright }) => {
+  adb("install", "-r", APK);
+  shell(`pm clear ${APP}`);
+  // A API de teste roda nesta máquina; para o aparelho, é o localhost dele.
+  adb("reverse", `tcp:${API_PORT}`, `tcp:${API_PORT}`);
+  [device] = await _android.devices({ omitDriverInstall: true });
+
+  const request = await playwright.request.newContext();
+  account = await createVerifiedAccount(request, "android");
+  const token = await signInByApi(request, account);
+  const api = new AccountApi(request, token);
+  await api.createContact("Mercado");
+  await api.createTransaction({ transactionName: "Compra do mês", amount: 150, type: "Expense", category: "Alimentação", contactName: "Mercado" });
+  accountId = accountIdFromToken(token);
+});
+
+let accountId: string;
+
+test.afterAll(async () => {
+  shell("cmd connectivity airplane-mode disable");
+  await device?.close();
+});
+
+test("abre, entra e respeita a barra de status", async () => {
+  const page = await launch();
+  // O emulador é em inglês e o tour cobriria a tela.
+  await page.evaluate((id) => {
+    localStorage.setItem("i18nextLng", "pt-BR");
+    localStorage.setItem("product-tour-done", "true");
+    localStorage.setItem(`product-tour-done:${id}`, "true");
+  }, accountId);
+  await page.reload();
+  screenshot("1-login");
+
+  await page.getByLabel("Email").fill(account.email);
+  await page.getByLabel("Senha", { exact: true }).fill(account.password);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  screenshot("2-dashboard");
+
+  // De ponta a ponta na tela (Android 15): o cabeçalho tem que começar abaixo do relógio.
+  const layout = await page.evaluate(() => ({
+    inset: Number.parseFloat(getComputedStyle(document.body).paddingTop),
+    headerTop: document.querySelector("header")!.getBoundingClientRect().top,
+  }));
+  expect(layout.inset).toBeGreaterThan(0);
+  expect(layout.headerTop).toBeGreaterThanOrEqual(layout.inset - 1);
+});
+
+test("E21 fechar e reabrir o app continua conectado", async () => {
+  await closeApp();
+  const page = await launch();
+
+  // A rota inicial é a de login; o que prova a sessão guardada é abrir uma tela protegida.
+  await page.goto("https://localhost/dashboard");
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+});
+
+test("botão voltar fecha o formulário sem sair da tela", async () => {
+  const page = await launch();
+  await page.locator(".bottom-nav").getByRole("link", { name: "Transações" }).click();
+  await page.getByRole("button", { name: "Nova Transação" }).click();
+  const dialog = page.getByRole("dialog", { name: "Nova Transação" });
+  await expect(dialog).toBeVisible();
+  screenshot("3-formulario");
+
+  // Se o teclado estiver aberto, o primeiro toque só o fecha.
+  await expect(async () => {
+    shell("input keyevent KEYCODE_BACK");
+    await expect(dialog).toBeHidden({ timeout: 3_000 });
+  }).toPass({ timeout: 20_000 });
+  await expect(page).toHaveURL(/\/transactions-list$/);
+});
+
+test("exportar CSV abre o compartilhamento do sistema", async () => {
+  const page = await launch();
+  await page.locator(".bottom-nav").getByRole("link", { name: "Transações" }).click();
+  await page.getByRole("button", { name: "Exportar CSV" }).click();
+
+  await expect.poll(() => shell("dumpsys activity activities"), { timeout: 30_000 }).toMatch(/ChooserActivity/);
+  screenshot("4-compartilhar");
+  shell("input keyevent KEYCODE_BACK");
+});
+
+test("E19 modo avião mostra o aviso, que some quando a rede volta", async () => {
+  const page = await launch();
+  const banner = page.getByRole("status").filter({ hasText: "Sem conexão com a internet" });
+  await expect(banner).toBeHidden();
+
+  shell("cmd connectivity airplane-mode enable");
+  await expect(banner).toBeVisible({ timeout: 30_000 });
+  screenshot("5-sem-conexao");
+
+  shell("cmd connectivity airplane-mode disable");
+  await expect(banner).toBeHidden({ timeout: 60_000 });
+});
