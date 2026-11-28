@@ -12,7 +12,7 @@ describe("i18n language switching", () => {
 
   it("renders Portuguese by default and re-renders when the language changes", async () => {
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <Auth />
       </MemoryRouter>,
     );
