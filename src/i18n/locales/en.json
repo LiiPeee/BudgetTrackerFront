@@ -12,7 +12,8 @@
       "contacts": "Contacts",
       "budgets": "Budgets",
       "portfolio": "Portfolio",
-      "reports": "Reports"
+      "reports": "Reports",
+      "account": "My account"
     },
     "loadingData": "Loading data...",
     "loadErrorTitle": "Could not load",
@@ -556,5 +557,20 @@
     "budgetExists": "There is already a budget for this category in that month.",
     "priceInvalid": "The price must be greater than zero.",
     "quantityInvalid": "The quantity must be greater than zero."
+  },
+  "account": {
+    "title": "My account",
+    "deleteTitle": "Delete account",
+    "deleteDescription": "Deletes your account and all your data: transactions, contacts, budgets and portfolio. This cannot be undone.",
+    "sendButton": "Send confirmation code",
+    "sending": "Sending...",
+    "codeSent": "We sent a code to your e-mail. It is valid for 15 minutes.",
+    "codeLabel": "Confirmation code",
+    "confirmButton": "Delete my account forever",
+    "deleting": "Deleting...",
+    "resend": "Resend code",
+    "deleted": "Your account was deleted.",
+    "sendFailed": "Could not send the code.",
+    "confirmFailed": "Invalid or expired code."
   }
 }
