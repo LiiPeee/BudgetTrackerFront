@@ -5,7 +5,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist"] },
+  { ignores: ["dist", "playwright-report", "test-results"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
@@ -31,6 +31,14 @@ export default tseslint.config(
         ...globals.node,
         ...globals.jest,
       },
+    },
+  },
+  {
+    // Playwright roda no Node; o `use` das fixtures não é o hook do React.
+    files: ["e2e/**/*.{ts,mjs}", "playwright.config.ts"],
+    languageOptions: { globals: { ...globals.node } },
+    rules: {
+      "react-hooks/rules-of-hooks": "off",
     },
   },
   {
