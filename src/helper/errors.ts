@@ -39,6 +39,8 @@ const backendErrorKeys: Record<string, string> = {
   "contactid inválido": "contactIdInvalid",
   "contact with this name already exists": "contactExists",
   "budget already exists": "budgetExists",
+  "a field is longer than allowed": "fieldTooLong",
+  "a number is out of range": "numberOutOfRange",
   "price must be greater than zero": "priceInvalid",
   "quantity must be greater than zero": "quantityInvalid",
 };

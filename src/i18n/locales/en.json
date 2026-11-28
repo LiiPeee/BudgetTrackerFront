@@ -563,7 +563,9 @@
     "quantityInvalid": "The quantity must be greater than zero.",
     "noConnection": "Could not reach the server. Check your internet and try again.",
     "serverSlow": "The server is taking too long. Try again.",
-    "serverSlowWrite": "The server took too long. Check whether your change was saved before sending it again."
+    "serverSlowWrite": "The server took too long. Check whether your change was saved before sending it again.",
+    "fieldTooLong": "One of the fields is longer than allowed.",
+    "numberOutOfRange": "One of the numbers is too large."
   },
   "account": {
     "title": "My account",
