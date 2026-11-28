@@ -1,6 +1,7 @@
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { defineConfig } from "vite";
+import { configDefaults } from "vitest/config";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode: _mode }) => ({
@@ -26,5 +27,7 @@ export default defineConfig(({ mode: _mode }) => ({
     globals: true,
     environment: "jsdom",
     setupFiles: "./src/test/setup.ts",
+    // e2e/ é do Playwright (npm run e2e).
+    exclude: [...configDefaults.exclude, "e2e/**"],
   },
 }));
