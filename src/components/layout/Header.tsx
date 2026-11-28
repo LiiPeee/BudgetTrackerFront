@@ -3,7 +3,7 @@ import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useAuthForm } from "@/hooks/auth/use-auth-form";
-import { BarChart2, LayoutDashboard, List, LogOut, Menu, PiggyBank, TrendingUp, Users } from "lucide-react";
+import { BarChart2, LayoutDashboard, List, LogOut, Menu, PiggyBank, TrendingUp, UserRound, Users } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
@@ -60,6 +60,12 @@ export const Header = () => {
           <LanguageSwitcher className="gap-2 rounded-xl border-glass bg-card/70 w-auto" />
           <ThemeToggle className="rounded-xl" />
 
+          <Link to="/account" className="hidden sm:flex">
+            <Button variant="ghost" size="icon" className="rounded-xl" aria-label={t("nav.account")}>
+              <UserRound className="w-5 h-5" />
+            </Button>
+          </Link>
+
           <Button
             variant="outline"
             size="sm"
@@ -100,6 +106,12 @@ export const Header = () => {
                     </Button>
                   </Link>
                 ))}
+                <Link to="/account" onClick={() => setMobileOpen(false)}>
+                  <Button variant="ghost" className={`w-full justify-start text-base ${navLinkClass("/account")}`}>
+                    <UserRound className="w-5 h-5" />
+                    {t("nav.account")}
+                  </Button>
+                </Link>
               </nav>
 
               <div className="absolute bottom-6 left-4 right-4 flex items-center gap-2">
