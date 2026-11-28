@@ -1,5 +1,6 @@
 import { ExpensePieChart } from "@/components/charts/ExpensePieChart";
 import { Header } from "@/components/layout/Header";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { HideValuesToggle } from "@/components/layout/HideValuesToggle";
 import { StockFormDialog } from "@/components/stocks/StockFormDialog";
 import { StocksPaginatedTable } from "@/components/stocks/StocksPaginatedTable";
@@ -72,16 +73,15 @@ const Stocks = () => {
       <Header />
 
       <main className="container mx-auto px-4 py-8 lg:py-10">
-        <div className="flex items-center justify-between mb-8">
-          <div className="rounded-3xl border border-glass bg-card/70 backdrop-blur-md px-6 py-6 shadow-medium flex-1 mr-4">
-            <h2 className="text-3xl lg:text-4xl font-bold text-foreground mb-2">{t("pageTitle")}</h2>
-            <p className="text-muted-foreground text-base">{t("pageSubtitle")}</p>
-          </div>
-
-          <div data-tour="new-asset">
-            <StockFormDialog open={isDialogOpen} onOpenChange={onOpenChange} onSubmit={submitStock} />
-          </div>
-        </div>
+        <PageHeader
+          title={t("pageTitle")}
+          subtitle={t("pageSubtitle")}
+          action={
+            <div data-tour="new-asset">
+              <StockFormDialog open={isDialogOpen} onOpenChange={onOpenChange} onSubmit={submitStock} />
+            </div>
+          }
+        />
 
         <div className="mb-6 flex flex-wrap items-center gap-2">
           <RefreshAllButton isRefreshing={isLoading || isRefreshing || isLoadingAllocation} onRefresh={handleRefresh} />

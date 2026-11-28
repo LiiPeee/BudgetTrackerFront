@@ -1,4 +1,5 @@
 import { Header } from "@/components/layout/Header";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -48,21 +49,23 @@ const CdbHistory = () => {
       <Header />
 
       <main className="container mx-auto px-4 py-8 lg:py-10">
-        <div className="flex items-center gap-4 mb-8">
-          <div className="rounded-3xl border border-glass bg-card/70 backdrop-blur-md px-6 py-6 shadow-medium reveal-up flex-1">
-            <div className="flex items-center gap-3 mb-2">
-              <h2 className="text-3xl lg:text-4xl font-bold text-foreground">{t("pageTitle")}</h2>
+        <PageHeader
+          title={
+            <>
+              {t("pageTitle")}
               <Badge variant="secondary">{preset.ticker}</Badge>
-            </div>
-            <p className="text-muted-foreground text-base">{t("pageSubtitle")}</p>
-          </div>
-          <Link to="/stocks" className="shrink-0">
-            <Button variant="outline" className="gap-2 rounded-xl border-glass">
-              <ChevronLeft className="w-4 h-4" />
-              {t("viewPortfolio")}
-            </Button>
-          </Link>
-        </div>
+            </>
+          }
+          subtitle={t("pageSubtitle")}
+          action={
+            <Link to="/stocks">
+              <Button variant="outline" className="gap-2 rounded-xl border-glass">
+                <ChevronLeft className="w-4 h-4" />
+                {t("viewPortfolio")}
+              </Button>
+            </Link>
+          }
+        />
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
           <Card className="surface-card rounded-2xl reveal-up stagger-1 self-start">
