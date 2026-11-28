@@ -1,3 +1,4 @@
+import { AppLockCard } from "@/components/layout/AppLockCard";
 import { Header } from "@/components/layout/Header";
 import { RemindersCard } from "@/components/layout/RemindersCard";
 import { ErrorStateCard } from "@/components/ui/async-state";
@@ -58,6 +59,8 @@ export default function Account() {
       <Header />
       <main className="container mx-auto px-4 py-8 max-w-xl space-y-6">
         <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
+
+        <AppLockCard />
 
         <RemindersCard />
 

@@ -40,7 +40,11 @@
     "keepEditing": "Continuar editando",
     "discard": "Descartar",
     "reminderTomorrow": "Vence amanhã",
-    "reminderToday": "Vence hoje"
+    "reminderToday": "Vence hoje",
+    "lockedTitle": "App bloqueado",
+    "unlock": "Desbloquear",
+    "usePassword": "Entrar com a senha",
+    "unlockReason": "Desbloquear o Controle Financeiro"
   },
   "auth": {
     "welcome": "Bem-vindo",
@@ -590,6 +594,10 @@
     "remindersTitle": "Lembretes de vencimento",
     "remindersDescription": "Avisa às 9h na véspera das despesas em aberto deste mês e do próximo. A notificação mostra o nome, não o valor.",
     "remindersSwitch": "Lembrar das contas a pagar",
-    "remindersDenied": "Permita as notificações deste app nas configurações do aparelho."
+    "remindersDenied": "Permita as notificações deste app nas configurações do aparelho.",
+    "lockTitle": "Bloqueio do app",
+    "lockDescription": "Pede digital, rosto ou o bloqueio do aparelho para abrir o app.",
+    "lockSwitch": "Bloquear com biometria",
+    "lockConfirm": "Confirme que é você"
   }
 }
