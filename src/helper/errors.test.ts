@@ -36,3 +36,11 @@ describe("editing a transaction", () => {
     expect(request).not.toHaveProperty("numberOfInstallment");
   });
 });
+
+describe("limites de campo da API", () => {
+  it("explica o campo grande demais no idioma da tela", () => {
+    expect(translateBackendError("a field is longer than allowed", "x", "bad_request")).toBe(
+      "Um dos campos tem mais caracteres do que o permitido.",
+    );
+  });
+});
