@@ -13,11 +13,16 @@ const SCREENSHOTS = "test-results/android";
 const adb = (...args: string[]) => execFileSync("adb", args, { maxBuffer: 20 * 1024 * 1024 });
 const shell = (command: string) => adb("shell", command).toString();
 
-async function screenshot(page: Page, name: string) {
-  // As telas entram com uma transição; a foto espera ela terminar.
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
+/** Foto da tela do aparelho, inclusive do que é do sistema. */
+function capture(name: string) {
   mkdirSync(SCREENSHOTS, { recursive: true });
   writeFileSync(`${SCREENSHOTS}/${name}.png`, adb("exec-out", "screencap", "-p"));
+}
+
+/** Foto de uma tela do app, depois que a transição de entrada termina. */
+async function screenshot(page: Page, name: string) {
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
+  capture(name);
 }
 
 let device: AndroidDevice;
@@ -126,7 +131,8 @@ test("exportar CSV abre o compartilhamento do sistema", async () => {
   await page.getByRole("button", { name: "Exportar CSV" }).click();
 
   await expect.poll(() => shell("dumpsys activity activities"), { timeout: 30_000 }).toMatch(/ChooserActivity/);
-  await screenshot(page, "4-compartilhar");
+  // Com a folha do sistema na frente, a WebView pausa: a foto não pode esperar animações dela.
+  capture("4-compartilhar");
   shell("input keyevent KEYCODE_BACK");
 });
 
