@@ -1,12 +1,13 @@
 import { ContactFormDialog } from "@/components/contacts/ContactFormDialog";
 import { Header } from "@/components/layout/Header";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { TableLoadingState } from "@/components/ui/async-state";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
 import { RefreshAllButton } from "@/components/ui/RefreshAll";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { maskPhone } from "@/helper/utils";
+import { stackedTable, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { cn, maskPhone } from "@/helper/utils";
 import { useContact } from "@/hooks/contact/use-contact";
 import { Inbox, Pencil } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -31,20 +32,19 @@ const Contacts = () => {
       <Header />
 
       <main className="container mx-auto px-4 py-8 lg:py-10">
-        <div className="flex items-center justify-between mb-8">
-          <div className="rounded-3xl border border-glass bg-card/70 backdrop-blur-md px-6 py-6 shadow-medium flex-1 mr-4">
-            <h2 className="text-3xl lg:text-4xl font-bold text-foreground">{t("pageTitle")}</h2>
-            <p className="text-muted-foreground">{t("pageSubtitle")}</p>
-          </div>
-
-          <ContactFormDialog
-            editingContact={editingContact}
-            isDialogOpen={isDialogOpen}
-            onOpenChange={onOpenChange}
-            defaultValues={contactDefaults}
-            onSubmit={submitContact}
-          />
-        </div>
+        <PageHeader
+          title={t("pageTitle")}
+          subtitle={t("pageSubtitle")}
+          action={
+            <ContactFormDialog
+              editingContact={editingContact}
+              isDialogOpen={isDialogOpen}
+              onOpenChange={onOpenChange}
+              defaultValues={contactDefaults}
+              onSubmit={submitContact}
+            />
+          }
+        />
 
         <RefreshAllButton isRefreshing={isRefreshing} onRefresh={getAllContact} />
         <Card className="rounded-2xl reveal-up stagger-2">
@@ -55,19 +55,19 @@ const Contacts = () => {
             {isRefreshing && contacts.length === 0 ? (
               <TableLoadingState columns={4} rows={6} />
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t("colName")}</TableHead>
-                    <TableHead>{t("colEmail")}</TableHead>
-                    <TableHead>{t("colPhone")}</TableHead>
-                    <TableHead className="text-right">{t("colActions")}</TableHead>
+              <Table role="table" className={stackedTable.table}>
+                <TableHeader className={stackedTable.header}>
+                  <TableRow role="row">
+                    <TableHead role="columnheader">{t("colName")}</TableHead>
+                    <TableHead role="columnheader">{t("colEmail")}</TableHead>
+                    <TableHead role="columnheader">{t("colPhone")}</TableHead>
+                    <TableHead role="columnheader" className="text-right">{t("colActions")}</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
+                <TableBody className={stackedTable.body}>
                   {contacts.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={4}>
+                    <TableRow role="row" className={stackedTable.fullRow}>
+                      <TableCell role="cell" className={stackedTable.fullCell} colSpan={4}>
                         <div className="empty-state">
                           <Inbox className="w-6 h-6 text-muted-foreground" />
                           <p className="text-sm font-medium text-foreground">{t("emptyTitle")}</p>
@@ -77,11 +77,11 @@ const Contacts = () => {
                     </TableRow>
                   ) : (
                     contacts.map((contact) => (
-                      <TableRow key={contact.id ?? contact.email ?? contact.name} className="table-row-lift">
-                        <TableCell className="font-medium">{contact.name}</TableCell>
-                        <TableCell>{contact.email}</TableCell>
-                        <TableCell>{maskPhone(contact.phone ?? "")}</TableCell>
-                        <TableCell className="text-right">
+                      <TableRow key={contact.id ?? contact.email ?? contact.name} role="row" className={cn("table-row-lift", stackedTable.row)}>
+                        <TableCell role="cell" data-label={t("colName")} className={cn(stackedTable.cell, "col-span-2 break-words font-medium")}>{contact.name}</TableCell>
+                        <TableCell role="cell" data-label={t("colEmail")} className={cn(stackedTable.cell, "col-span-2 break-all md:break-normal")}>{contact.email}</TableCell>
+                        <TableCell role="cell" data-label={t("colPhone")} className={stackedTable.cell}>{maskPhone(contact.phone ?? "")}</TableCell>
+                        <TableCell role="cell" className={cn(stackedTable.fullCell, "text-right")}>
                           <div className="flex justify-end gap-2">
                             <Button
                               variant="ghost"
