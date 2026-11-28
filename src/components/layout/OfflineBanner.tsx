@@ -14,7 +14,7 @@ export function OfflineBanner() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 top-0 z-50 flex items-center justify-center gap-2 bg-destructive px-4 py-3 text-center text-sm font-medium text-destructive-foreground"
+      className="fixed inset-x-0 top-[var(--safe-top)] z-50 flex items-center justify-center gap-2 bg-destructive px-4 py-3 text-center text-sm font-medium text-destructive-foreground"
     >
       <WifiOff className="h-4 w-4 shrink-0" />
       {t("offlineBanner")}

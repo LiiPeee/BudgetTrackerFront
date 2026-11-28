@@ -66,6 +66,25 @@ test.describe("telas de celular", () => {
     }
   });
 
+  test("botões e itens de navegação têm pelo menos 44 px de altura", async ({ page, api, signedIn }) => {
+    void signedIn;
+    await api.createContact("Mercado");
+
+    for (const screen of SCREENS) {
+      await page.goto(screen);
+      await settle(page);
+      const small = await page.evaluate(() =>
+        Array.from(document.querySelectorAll<HTMLElement>("main button, header button, .bottom-nav a, [role=combobox]"))
+          // Caixas de marcar e interruptores têm a área de toque no rótulo.
+          .filter((el) => !["checkbox", "switch"].includes(el.getAttribute("role") ?? ""))
+          .map((el) => ({ text: (el.textContent || el.getAttribute("aria-label") || el.id).trim().slice(0, 30), box: el.getBoundingClientRect() }))
+          .filter(({ box }) => box.width > 0 && box.height > 0 && box.height < 43.5)
+          .map(({ text, box }) => `${text}: ${Math.round(box.height)}px`),
+      );
+      expect.soft(small, screen).toEqual([]);
+    }
+  });
+
   test("E18 telas com dados não rolam para o lado", async ({ page, api, account, request }) => {
     // Nomes longos e valores grandes: o pior caso que um usuário digita.
     const contact = "Supermercado Comercial Nacional Ltda";
