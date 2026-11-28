@@ -30,10 +30,6 @@ describe("auth pages", () => {
     render(
       <MemoryRouter
         initialEntries={["/forgot-password"]}
-        future={{
-          v7_startTransition: true,
-          v7_relativeSplatPath: true,
-        }}
       >
         <Routes>
           <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -59,10 +55,6 @@ describe("auth pages", () => {
     render(
       <MemoryRouter
         initialEntries={["/reset-code?email=dev@mail.com"]}
-        future={{
-          v7_startTransition: true,
-          v7_relativeSplatPath: true,
-        }}
       >
         <Routes>
           <Route path="/reset-code" element={<ResetCode />} />
@@ -89,7 +81,7 @@ describe("auth pages", () => {
 
   it("ForgotPassword blocks submit and shows an inline error for an invalid email", async () => {
     render(
-      <MemoryRouter initialEntries={["/forgot-password"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter initialEntries={["/forgot-password"]}>
         <Routes>
           <Route path="/forgot-password" element={<ForgotPassword />} />
         </Routes>
@@ -108,7 +100,7 @@ describe("auth pages", () => {
 
   it("ResetCode blocks submit and shows an inline error for a short code", async () => {
     render(
-      <MemoryRouter initialEntries={["/reset-code?email=dev@mail.com"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter initialEntries={["/reset-code?email=dev@mail.com"]}>
         <Routes>
           <Route path="/reset-code" element={<ResetCode />} />
         </Routes>
@@ -129,10 +121,6 @@ describe("auth pages", () => {
     render(
       <MemoryRouter
         initialEntries={["/verify-email/user-123"]}
-        future={{
-          v7_startTransition: true,
-          v7_relativeSplatPath: true,
-        }}
       >
         <Routes>
           <Route path="/verify-email/:id" element={<VerifyTokenEmail />} />
