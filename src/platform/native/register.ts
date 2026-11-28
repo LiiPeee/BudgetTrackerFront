@@ -1,6 +1,7 @@
 import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { setPlatformAdapters } from "@/platform";
+import { CapacitorAppInfo } from "@/platform/native/capacitor-app-info";
 import { NetworkConnectivity } from "@/platform/native/network-connectivity";
 import { SecureTokenStore } from "@/platform/native/secure-token-store";
 import { ShareFileExporter } from "@/platform/native/share-file-exporter";
@@ -13,6 +14,7 @@ export function registerNativeAdapters(): void {
     tokenStore: new SecureTokenStore(),
     fileExporter: new ShareFileExporter(),
     connectivity: new NetworkConnectivity(),
+    appInfo: new CapacitorAppInfo(),
   });
 
   // Botão voltar do Android: volta uma tela; na primeira, fecha o app.
