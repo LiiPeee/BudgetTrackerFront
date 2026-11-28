@@ -42,7 +42,7 @@ export async function attemptSignIn(page: Page, email: string, password: string)
 
 // Abaixo de 768 px (breakpoint "md") a navegação fica no menu lateral. Decidir pela largura, e não
 // por isVisible(), que responde na hora, antes de o cabeçalho aparecer.
-async function openMenuIfCollapsed(page: Page): Promise<void> {
+export async function openMenuIfCollapsed(page: Page): Promise<void> {
   if ((page.viewportSize()?.width ?? 1280) >= 768) return;
   await page.getByRole("button", { name: "Abrir menu de navegação" }).click();
 }

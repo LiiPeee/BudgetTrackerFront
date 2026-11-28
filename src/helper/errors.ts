@@ -16,6 +16,8 @@ const backendErrorKeys: Record<string, string> = {
   "invalid credentials": "invalidCredentials",
   "temporarily locked": "accountLocked",
   "invalid or expired reset code": "invalidResetCode",
+  "invalid or expired code": "invalidResetCode",
+  "too many requests": "exceedsAttempts",
   "invalid token": "invalidResetCode",
   "account is not active": "accountInactive",
   "email is not verified": "emailNotVerified",

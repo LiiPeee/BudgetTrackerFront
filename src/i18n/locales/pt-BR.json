@@ -12,7 +12,8 @@
       "contacts": "Contatos",
       "budgets": "Orçamentos",
       "portfolio": "Carteira",
-      "reports": "Relatórios"
+      "reports": "Relatórios",
+      "account": "Minha conta"
     },
     "loadingData": "Carregando dados...",
     "loadErrorTitle": "Não foi possível carregar",
@@ -556,5 +557,20 @@
     "budgetExists": "Já existe um orçamento para essa categoria nesse mês.",
     "priceInvalid": "O preço deve ser maior que zero.",
     "quantityInvalid": "A quantidade deve ser maior que zero."
+  },
+  "account": {
+    "title": "Minha conta",
+    "deleteTitle": "Excluir conta",
+    "deleteDescription": "Apaga sua conta e todos os seus dados: transações, contatos, orçamentos e carteira. Não há como desfazer.",
+    "sendButton": "Enviar código de confirmação",
+    "sending": "Enviando...",
+    "codeSent": "Enviamos um código para o seu e-mail. Ele vale por 15 minutos.",
+    "codeLabel": "Código de confirmação",
+    "confirmButton": "Excluir minha conta para sempre",
+    "deleting": "Excluindo...",
+    "resend": "Reenviar código",
+    "deleted": "Sua conta foi excluída.",
+    "sendFailed": "Não foi possível enviar o código.",
+    "confirmFailed": "Código inválido ou expirado."
   }
 }
