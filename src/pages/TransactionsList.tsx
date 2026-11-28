@@ -9,7 +9,7 @@ import { ErrorStateCard } from "@/components/ui/async-state";
 import { LoadingButton } from "@/components/ui/loading-button";
 import { RefreshAllButton } from "@/components/ui/RefreshAll";
 import { TRANSACTION_CATEGORY_OPTIONS } from "@/constants/transaction-categories";
-import { downloadCsv } from "@/helper/csv";
+import { exportCsv } from "@/helper/csv";
 import type { TransactionForm } from "@/helper/transaction";
 import { buildTransactionsCsv } from "@/helper/transaction-export";
 import { useContact } from "@/hooks/contact/use-contact";
@@ -110,7 +110,7 @@ const TransactionsList = () => {
         toast.info(t("nothingToExport"));
         return;
       }
-      downloadCsv(
+      await exportCsv(
         `transacoes-${activePeriod.year}-${String(activePeriod.month).padStart(2, "0")}.csv`,
         buildTransactionsCsv(allTransactions),
       );

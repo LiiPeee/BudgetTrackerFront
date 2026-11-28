@@ -1,3 +1,5 @@
+import { platform } from "@/platform";
+
 // pt-BR spreadsheets default to ';' as the column separator, which also avoids
 // clashing with the decimal comma used in monetary values.
 const DEFAULT_DELIMITER = ";";
@@ -20,15 +22,7 @@ export function toCsv(headers: string[], rows: string[][], delimiter = DEFAULT_D
   return [headers, ...rows].map((cells) => cells.map((cell) => escapeCsvCell(cell, delimiter)).join(delimiter)).join("\r\n");
 }
 
-/** Triggers a client-side download of CSV content. The BOM makes Excel detect UTF-8. */
-export function downloadCsv(filename: string, content: string): void {
-  const blob = new Blob(["﻿" + content], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+/** Entrega o CSV ao usuário. O BOM faz o Excel reconhecer UTF-8. */
+export function exportCsv(filename: string, content: string): Promise<void> {
+  return platform.fileExporter.save(filename, "﻿" + content, "text/csv;charset=utf-8;");
 }
