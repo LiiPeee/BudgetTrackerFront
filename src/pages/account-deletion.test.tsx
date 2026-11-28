@@ -14,7 +14,7 @@ const mockedConfirm = vi.mocked(confirmAccountDeletion);
 
 function renderAccount() {
   render(
-    <MemoryRouter initialEntries={["/account"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter initialEntries={["/account"]}>
       <Routes>
         <Route path="/account" element={<Account />} />
         <Route path="/auth" element={<p>tela de login</p>} />
