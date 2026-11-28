@@ -1,6 +1,7 @@
 import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { setPlatformAdapters } from "@/platform";
+import { handleBackButton } from "@/platform/native/back-button";
 import { syncSystemBarsWithTheme } from "@/platform/native/system-bars";
 import { CapacitorAppInfo } from "@/platform/native/capacitor-app-info";
 import { NetworkConnectivity } from "@/platform/native/network-connectivity";
@@ -20,9 +21,5 @@ export function registerNativeAdapters(): void {
 
   syncSystemBarsWithTheme();
 
-  // Botão voltar do Android: volta uma tela; na primeira, fecha o app.
-  void App.addListener("backButton", ({ canGoBack }) => {
-    if (canGoBack) window.history.back();
-    else void App.exitApp();
-  });
+  void App.addListener("backButton", ({ canGoBack }) => handleBackButton(canGoBack, () => void App.exitApp()));
 }
