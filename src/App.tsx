@@ -1,3 +1,4 @@
+import { LockGate } from "@/components/layout/LockGate";
 import { OfflineBanner } from "@/components/layout/OfflineBanner";
 import { UpdateGate } from "@/components/layout/UpdateGate";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
@@ -131,9 +132,11 @@ const App = () => (
           <OfflineBanner />
           <Sonner position="top-right" />
           <UpdateGate>
-            <BrowserRouter>
-              <AppRoutes />
-            </BrowserRouter>
+            <LockGate>
+              <BrowserRouter>
+                <AppRoutes />
+              </BrowserRouter>
+            </LockGate>
           </UpdateGate>
         </TooltipProvider>
       </QueryClientProvider>

@@ -1,3 +1,4 @@
+import { AppLockCard } from "@/components/layout/AppLockCard";
 import { Header } from "@/components/layout/Header";
 import { ErrorStateCard } from "@/components/ui/async-state";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -57,6 +58,8 @@ export default function Account() {
       <Header />
       <main className="container mx-auto px-4 py-8 max-w-xl space-y-6">
         <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
+
+        <AppLockCard />
 
         <Card className="surface-card rounded-2xl border-destructive/40">
           <CardHeader>
