@@ -1,5 +1,7 @@
+import type { Connectivity } from "@/platform/ports/connectivity";
 import type { FileExporter } from "@/platform/ports/file-exporter";
 import type { TokenStore } from "@/platform/ports/token-store";
+import { BrowserConnectivity } from "@/platform/web/browser-connectivity";
 import { DownloadFileExporter } from "@/platform/web/download-file-exporter";
 import { SessionStorageTokenStore } from "@/platform/web/session-storage-token-store";
 
@@ -7,9 +9,10 @@ import { SessionStorageTokenStore } from "@/platform/web/session-storage-token-s
  * Adaptadores da plataforma em uso. O resto do app depende só das portas (src/platform/ports);
  * no app nativo, `setPlatformAdapters` troca os adaptadores antes da primeira tela.
  */
-export const platform: { tokenStore: TokenStore; fileExporter: FileExporter } = {
+export const platform: { tokenStore: TokenStore; fileExporter: FileExporter; connectivity: Connectivity } = {
   tokenStore: new SessionStorageTokenStore(),
   fileExporter: new DownloadFileExporter(),
+  connectivity: new BrowserConnectivity(),
 };
 
 export function setPlatformAdapters(adapters: Partial<typeof platform>): void {
