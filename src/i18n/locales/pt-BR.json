@@ -38,7 +38,11 @@
     "discardTitle": "Descartar alterações?",
     "discardDescription": "O que você digitou neste formulário será perdido.",
     "keepEditing": "Continuar editando",
-    "discard": "Descartar"
+    "discard": "Descartar",
+    "lockedTitle": "App bloqueado",
+    "unlock": "Desbloquear",
+    "usePassword": "Entrar com a senha",
+    "unlockReason": "Desbloquear o Controle Financeiro"
   },
   "auth": {
     "welcome": "Bem-vindo",
@@ -584,6 +588,10 @@
     "resend": "Reenviar código",
     "deleted": "Sua conta foi excluída.",
     "sendFailed": "Não foi possível enviar o código.",
-    "confirmFailed": "Código inválido ou expirado."
+    "confirmFailed": "Código inválido ou expirado.",
+    "lockTitle": "Bloqueio do app",
+    "lockDescription": "Pede digital, rosto ou o bloqueio do aparelho para abrir o app.",
+    "lockSwitch": "Bloquear com biometria",
+    "lockConfirm": "Confirme que é você"
   }
 }

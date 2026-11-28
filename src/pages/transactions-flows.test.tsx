@@ -96,10 +96,6 @@ function renderWithProviders(ui: ReactElement) {
     <HideValuesProvider>
       <QueryClientProvider client={queryClient}>
         <MemoryRouter
-          future={{
-            v7_startTransition: true,
-            v7_relativeSplatPath: true,
-          }}
         >
           {ui}
         </MemoryRouter>

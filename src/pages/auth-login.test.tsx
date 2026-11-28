@@ -19,7 +19,7 @@ const mockedSignIn = vi.mocked(signIn);
 
 function renderAuth() {
   return render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter>
       <Auth />
     </MemoryRouter>,
   );
