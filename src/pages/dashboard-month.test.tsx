@@ -44,7 +44,7 @@ function renderDashboard() {
   return render(
     <HideValuesProvider>
       <QueryClientProvider client={client}>
-        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <MemoryRouter>
           <Dashboard />
         </MemoryRouter>
       </QueryClientProvider>

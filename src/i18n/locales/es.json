@@ -38,7 +38,11 @@
     "discardTitle": "¿Descartar los cambios?",
     "discardDescription": "Se perderá lo que escribiste en este formulario.",
     "keepEditing": "Seguir editando",
-    "discard": "Descartar"
+    "discard": "Descartar",
+    "lockedTitle": "App bloqueada",
+    "unlock": "Desbloquear",
+    "usePassword": "Entrar con la contraseña",
+    "unlockReason": "Desbloquear la app"
   },
   "auth": {
     "welcome": "Bienvenido",
@@ -584,6 +588,10 @@
     "resend": "Reenviar código",
     "deleted": "Tu cuenta fue eliminada.",
     "sendFailed": "No se pudo enviar el código.",
-    "confirmFailed": "Código inválido o expirado."
+    "confirmFailed": "Código inválido o expirado.",
+    "lockTitle": "Bloqueo de la app",
+    "lockDescription": "Pide huella, rostro o el bloqueo del dispositivo para abrir la app.",
+    "lockSwitch": "Bloquear con biometría",
+    "lockConfirm": "Confirma que eres tú"
   }
 }
