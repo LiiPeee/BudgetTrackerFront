@@ -10,7 +10,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { stackedTable, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { canViewCdiHistory, type StockResponse } from "@/helper/stock";
 import { formatBRLMasked } from "@/helper/utils";
 import { Calculator, TrendingDown, TrendingUp } from "lucide-react";
@@ -55,22 +55,22 @@ export function StocksPaginatedTable({
         {isLoading && stocks.length === 0 ? (
           <TableLoadingState columns={6} rows={6} />
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-[140px]">{t("columnTicker")}</TableHead>
-                <TableHead className="w-[110px] text-right">{t("columnQuantity")}</TableHead>
-                <TableHead className="w-[160px] text-right">{t("columnMarketPrice")}</TableHead>
-                <TableHead className="w-[160px] text-right">{t("columnBuyPrice")}</TableHead>
-                <TableHead className="w-[140px] text-right">{t("columnChange")}</TableHead>
-                <TableHead className="w-[60px]" />
+          <Table role="table" className={stackedTable.table}>
+            <TableHeader className={stackedTable.header}>
+              <TableRow role="row">
+                <TableHead role="columnheader" className="w-[140px]">{t("columnTicker")}</TableHead>
+                <TableHead role="columnheader" className="w-[110px] text-right">{t("columnQuantity")}</TableHead>
+                <TableHead role="columnheader" className="w-[160px] text-right">{t("columnMarketPrice")}</TableHead>
+                <TableHead role="columnheader" className="w-[160px] text-right">{t("columnBuyPrice")}</TableHead>
+                <TableHead role="columnheader" className="w-[140px] text-right">{t("columnChange")}</TableHead>
+                <TableHead role="columnheader" className="w-[60px]" />
               </TableRow>
             </TableHeader>
 
-            <TableBody>
+            <TableBody className={stackedTable.body}>
               {stocks.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6}>
+                <TableRow role="row" className={stackedTable.fullRow}>
+                  <TableCell role="cell" className={stackedTable.fullCell} colSpan={6}>
                     <div className="empty-state">
                       <TrendingUp className="w-6 h-6 text-muted-foreground" />
                       <p className="text-sm font-medium text-foreground">{t("emptyTitle")}</p>
@@ -82,23 +82,23 @@ export function StocksPaginatedTable({
                 stocks.map((stock, index) => {
                   const positive = isPositive(stock.percentage);
                   return (
-                    <TableRow key={`${stock.ticker}-${index}`} className="table-row-lift">
-                      <TableCell>
+                    <TableRow role="row" key={`${stock.ticker}-${index}`} className={`table-row-lift ${stackedTable.row}`}>
+                      <TableCell role="cell" data-label={t("columnTicker")} className={`${stackedTable.cell}`}>
                         <div className="flex items-center gap-2">
                           <StockAvatar ticker={stock.ticker} />
                           <span className="font-semibold">{stock.ticker}</span>
                         </div>
                       </TableCell>
-                      <TableCell className="text-right tabular-nums">{stock.quantity}</TableCell>
-                      <TableCell className="text-right">{formatBRLMasked(stock.priceMarket, isHidden)}</TableCell>
-                      <TableCell className="text-right">{formatBRLMasked(stock.priceBuyed, isHidden)}</TableCell>
-                      <TableCell className={`text-right font-medium ${positive ? "text-success" : "text-destructive"}`}>
+                      <TableCell role="cell" data-label={t("columnQuantity")} className={`md:text-right tabular-nums ${stackedTable.cell}`}>{stock.quantity}</TableCell>
+                      <TableCell role="cell" data-label={t("columnMarketPrice")} className={`md:text-right ${stackedTable.cell}`}>{formatBRLMasked(stock.priceMarket, isHidden)}</TableCell>
+                      <TableCell role="cell" data-label={t("columnBuyPrice")} className={`md:text-right ${stackedTable.cell}`}>{formatBRLMasked(stock.priceBuyed, isHidden)}</TableCell>
+                      <TableCell role="cell" data-label={t("columnChange")} className={`md:text-right font-medium ${positive ? "text-success" : "text-destructive"} ${stackedTable.cell}`}>
                         <span className="inline-flex items-center justify-end gap-1">
                           {positive ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
                           {stock.percentage}
                         </span>
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell role="cell" data-label="" className={`md:text-right ${stackedTable.cell}`}>
                         {canViewCdiHistory(stock) && (
                           <Button
                             variant="ghost"

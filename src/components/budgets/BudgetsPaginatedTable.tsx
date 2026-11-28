@@ -9,7 +9,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { stackedTable, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { BudgetLimit, BudgetUsageStatus } from "@/helper/budget";
 import { getBudgetCategoryLabel, getBudgetCategoryName, getBudgetUsageStatus, parseBudgetAmount, parseBudgetPercentage } from "@/helper/budget";
 import { formatBRL, getMonthNames } from "@/helper/utils";
@@ -107,22 +107,22 @@ export function BudgetsPaginatedTable({
         {isLoading && budgets.length === 0 ? (
           <TableLoadingState columns={6} rows={8} />
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("category")}</TableHead>
-                <TableHead>{t("colPeriod")}</TableHead>
-                <TableHead className="text-right">{t("limit")}</TableHead>
-                <TableHead className="text-right">{t("colSpent")}</TableHead>
-                <TableHead className="text-right">{t("colUsage")}</TableHead>
-                <TableHead className="text-center">{t("colStatus")}</TableHead>
+          <Table role="table" className={stackedTable.table}>
+            <TableHeader className={stackedTable.header}>
+              <TableRow role="row">
+                <TableHead role="columnheader">{t("category")}</TableHead>
+                <TableHead role="columnheader">{t("colPeriod")}</TableHead>
+                <TableHead role="columnheader" className="text-right">{t("limit")}</TableHead>
+                <TableHead role="columnheader" className="text-right">{t("colSpent")}</TableHead>
+                <TableHead role="columnheader" className="text-right">{t("colUsage")}</TableHead>
+                <TableHead role="columnheader" className="text-center">{t("colStatus")}</TableHead>
               </TableRow>
             </TableHeader>
 
-            <TableBody>
+            <TableBody className={stackedTable.body}>
               {budgets.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6}>
+                <TableRow role="row" className={stackedTable.fullRow}>
+                  <TableCell role="cell" className={stackedTable.fullCell} colSpan={6}>
                     <div className="empty-state">
                       <PiggyBank className="h-6 w-6 text-muted-foreground" />
                       <p className="text-sm font-medium text-foreground">{t("emptyTitle")}</p>
@@ -132,15 +132,15 @@ export function BudgetsPaginatedTable({
                 </TableRow>
               ) : (
                 budgets.map((budget) => (
-                  <TableRow key={`${budget.id ?? getBudgetCategoryName(budget)}-${budget.month}-${budget.year}`} className="table-row-lift">
-                    <TableCell className="font-medium">{getBudgetCategoryLabel(budget, t("noCategory"))}</TableCell>
-                    <TableCell className="text-muted-foreground">{`${monthLabels[budget.month - 1] ?? budget.month}/${budget.year}`}</TableCell>
-                    <TableCell className="text-right font-semibold tabular-nums">{formatBRL(Number(budget.limitAmount) || 0)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{formatBRL(parseBudgetAmount(budget.spentAmount))}</TableCell>
-                    <TableCell className="text-right">
+                  <TableRow role="row" key={`${budget.id ?? getBudgetCategoryName(budget)}-${budget.month}-${budget.year}`} className={`table-row-lift ${stackedTable.row}`}>
+                    <TableCell role="cell" data-label={t("category")} className={`font-medium ${stackedTable.cell}`}>{getBudgetCategoryLabel(budget, t("noCategory"))}</TableCell>
+                    <TableCell role="cell" data-label={t("colPeriod")} className={`text-muted-foreground ${stackedTable.cell}`}>{`${monthLabels[budget.month - 1] ?? budget.month}/${budget.year}`}</TableCell>
+                    <TableCell role="cell" data-label={t("limit")} className={`md:text-right font-semibold tabular-nums ${stackedTable.cell}`}>{formatBRL(Number(budget.limitAmount) || 0)}</TableCell>
+                    <TableCell role="cell" data-label={t("colSpent")} className={`md:text-right tabular-nums ${stackedTable.cell}`}>{formatBRL(parseBudgetAmount(budget.spentAmount))}</TableCell>
+                    <TableCell role="cell" data-label={t("colUsage")} className={`md:text-right ${stackedTable.cell}`}>
                       <BudgetProgressBar percentage={budget.percentage} />
                     </TableCell>
-                    <TableCell className="text-center">
+                    <TableCell role="cell" data-label={t("colStatus")} className={`md:text-center ${stackedTable.cell}`}>
                       <BudgetStatusBadge budget={budget} />
                     </TableCell>
                   </TableRow>

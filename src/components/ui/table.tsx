@@ -58,3 +58,17 @@ const TableCaption = React.forwardRef<HTMLTableCaptionElement, React.HTMLAttribu
 TableCaption.displayName = "TableCaption";
 
 export { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow };
+
+/**
+ * Classes para mostrar a tabela como cartões abaixo de 768 px: cada célula empilhada com o nome
+ * da coluna (data-label). Use com role explícito, pois mudar o display tira a semântica no Chrome.
+ */
+export const stackedTable = {
+  table: "block md:table",
+  header: "hidden md:table-header-group",
+  body: "block md:table-row-group",
+  row: "grid grid-cols-2 gap-x-3 gap-y-2 p-3 md:table-row md:p-0",
+  fullRow: "block md:table-row",
+  cell: "block md:table-cell before:block before:text-xs before:font-normal before:text-muted-foreground before:content-[attr(data-label)] md:before:content-none",
+  fullCell: "block md:table-cell",
+} as const;
