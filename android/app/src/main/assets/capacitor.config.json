@@ -1,8 +1,0 @@
-{
-	"appId": "app.budgettracker.mobile",
-	"appName": "Controle Financeiro",
-	"webDir": "dist",
-	"android": {
-		"allowMixedContent": false
-	}
-}
