@@ -38,7 +38,9 @@
     "discardTitle": "Discard changes?",
     "discardDescription": "What you typed in this form will be lost.",
     "keepEditing": "Keep editing",
-    "discard": "Discard"
+    "discard": "Discard",
+    "reminderTomorrow": "Due tomorrow",
+    "reminderToday": "Due today"
   },
   "auth": {
     "welcome": "Welcome",
@@ -584,6 +586,10 @@
     "resend": "Resend code",
     "deleted": "Your account was deleted.",
     "sendFailed": "Could not send the code.",
-    "confirmFailed": "Invalid or expired code."
+    "confirmFailed": "Invalid or expired code.",
+    "remindersTitle": "Due date reminders",
+    "remindersDescription": "Notifies at 9 a.m. the day before unpaid expenses of this month and the next. The notification shows the name, not the amount.",
+    "remindersSwitch": "Remind me of bills",
+    "remindersDenied": "Allow notifications for this app in your device settings."
   }
 }
