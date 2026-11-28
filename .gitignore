@@ -9,6 +9,10 @@ lerna-debug.log*
 
 node_modules
 dist
+playwright-report
+test-results
+blob-report
+e2e/.api-build
 dist-ssr
 *.local
 
