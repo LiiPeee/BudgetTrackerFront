@@ -25,3 +25,32 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  android:
+    runs-on: ubuntu-latest
+    env:
+      # API de produção; a variável do repositório MOBILE_API_URL substitui.
+      VITE_API_URL: ${{ vars.MOBILE_API_URL || 'https://budgettracker-kso8.onrender.com/api' }}
+      # O botão do Google da web não funciona dentro do app; o login nativo vem depois.
+      VITE_CLIENT_ID: ""
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run android:sync
+      - name: Build debug APK
+        working-directory: android
+        run: bash ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: controle-financeiro-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14
