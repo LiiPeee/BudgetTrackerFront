@@ -563,7 +563,9 @@
     "quantityInvalid": "A quantidade deve ser maior que zero.",
     "noConnection": "Sem conexão com o servidor. Verifique sua internet e tente de novo.",
     "serverSlow": "O servidor está demorando para responder. Tente de novo.",
-    "serverSlowWrite": "O servidor demorou a responder. Confira se a alteração foi salva antes de enviar de novo."
+    "serverSlowWrite": "O servidor demorou a responder. Confira se a alteração foi salva antes de enviar de novo.",
+    "fieldTooLong": "Um dos campos tem mais caracteres do que o permitido.",
+    "numberOutOfRange": "Um dos valores é grande demais."
   },
   "account": {
     "title": "Minha conta",
