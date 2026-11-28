@@ -40,6 +40,10 @@ async function closeApp(): Promise<void> {
 test.describe.configure({ mode: "serial" });
 
 test.beforeAll(async ({ playwright }) => {
+  // O emulador do CI é lento, e o aviso "app não responde" de outros apps ficaria na frente do
+  // nosso, recebendo os toques e o botão voltar.
+  shell("settings put global hide_error_dialogs 1");
+  shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS");
   adb("install", "-r", APK);
   shell(`pm clear ${APP}`);
   // A API de teste roda nesta máquina; para o aparelho, é o localhost dele.
