@@ -16,11 +16,13 @@
     "e2e:smoke": "playwright test --grep @smoke"
   },
   "dependencies": {
+    "@aparajita/capacitor-biometric-auth": "^10.0.0",
     "@aparajita/capacitor-secure-storage": "^8.0.1",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.3",
     "@capacitor/filesystem": "^8.1.6",
     "@capacitor/network": "^8.0.1",
+    "@capacitor/privacy-screen": "^2.0.1",
     "@capacitor/share": "^8.0.3",
     "@fontsource/outfit": "^5.3.0",
     "@fontsource/space-grotesk": "^5.3.0",

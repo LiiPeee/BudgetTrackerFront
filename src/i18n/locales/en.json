@@ -38,7 +38,11 @@
     "discardTitle": "Discard changes?",
     "discardDescription": "What you typed in this form will be lost.",
     "keepEditing": "Keep editing",
-    "discard": "Discard"
+    "discard": "Discard",
+    "lockedTitle": "App locked",
+    "unlock": "Unlock",
+    "usePassword": "Sign in with password",
+    "unlockReason": "Unlock the app"
   },
   "auth": {
     "welcome": "Welcome",
@@ -584,6 +588,10 @@
     "resend": "Resend code",
     "deleted": "Your account was deleted.",
     "sendFailed": "Could not send the code.",
-    "confirmFailed": "Invalid or expired code."
+    "confirmFailed": "Invalid or expired code.",
+    "lockTitle": "App lock",
+    "lockDescription": "Ask for fingerprint, face or the device lock to open the app.",
+    "lockSwitch": "Lock with biometrics",
+    "lockConfirm": "Confirm it is you"
   }
 }
