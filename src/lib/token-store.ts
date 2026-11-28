@@ -1,62 +1,33 @@
 /**
- * Fonte única dos tokens de autenticação.
+ * Fonte única dos tokens de autenticação para o resto do app. Onde eles ficam guardados depende da
+ * plataforma (src/platform): sessionStorage no navegador, armazenamento seguro no celular.
  *
- * accessToken e refreshToken ficam em sessionStorage: sobrevivem ao F5 (reload),
- * mas somem ao fechar a aba — não persistem indefinidamente como o localStorage.
- * Reduz a janela/superfície de exposição (nenhuma abordagem só-front é imune a XSS).
- *
- * O refreshToken é persistido para o refresh reativo: ao receber 401, o front
- * chama POST /Auth/RefreshToken com o accessToken (mesmo expirado) no header e o
- * refreshToken no corpo, recebendo um novo par (o backend faz rotação do token).
+ * O refreshToken é guardado para o refresh reativo: ao receber 401, o front chama
+ * POST /Auth/RefreshToken com o accessToken (mesmo expirado) no header e o refreshToken no corpo,
+ * recebendo um novo par (o backend faz rotação do token).
  */
 import type { AuthResponse } from "@/helper/auth";
 import { queryClient } from "@/lib/query-client";
+import { platform } from "@/platform";
 
-const ACCESS_TOKEN_KEY = "accessToken";
-const REFRESH_TOKEN_KEY = "refreshToken";
-
-// Chaves legadas — limpas defensivamente (sessões anteriores guardavam tokens
-// no localStorage e o user no sessionStorage).
-const LEGACY_LOCALSTORAGE_KEYS = ["accessToken", "refreshToken", "user", "auth"] as const;
-const LEGACY_SESSIONSTORAGE_KEYS = ["user"] as const;
+/** Lê a sessão guardada. Chamado uma vez, antes da primeira tela. */
+export function loadSession(): Promise<void> {
+  return platform.tokenStore.load();
+}
 
 export function getAccessToken(): string | null {
-  return sessionStorage.getItem(ACCESS_TOKEN_KEY);
+  return platform.tokenStore.get()?.accessToken ?? null;
 }
 
 export function getRefreshToken(): string | null {
-  return sessionStorage.getItem(REFRESH_TOKEN_KEY);
-}
-
-export function setAccessToken(token: string | null): void {
-  if (token == null) {
-    sessionStorage.removeItem(ACCESS_TOKEN_KEY);
-    return;
-  }
-  sessionStorage.setItem(ACCESS_TOKEN_KEY, token);
-}
-
-function setRefreshToken(token: string | null): void {
-  if (token == null) {
-    sessionStorage.removeItem(REFRESH_TOKEN_KEY);
-    return;
-  }
-  sessionStorage.setItem(REFRESH_TOKEN_KEY, token);
+  return platform.tokenStore.get()?.refreshToken ?? null;
 }
 
 export function setSession(auth: AuthResponse): void {
-  setAccessToken(auth.accessToken);
-  setRefreshToken(auth.refreshToken ?? null);
+  void platform.tokenStore.save({ accessToken: auth.accessToken, refreshToken: auth.refreshToken ?? null });
 }
 
 export function clearAuth(): void {
   queryClient.clear();
-  sessionStorage.removeItem(ACCESS_TOKEN_KEY);
-  sessionStorage.removeItem(REFRESH_TOKEN_KEY);
-  for (const key of LEGACY_SESSIONSTORAGE_KEYS) {
-    sessionStorage.removeItem(key);
-  }
-  for (const key of LEGACY_LOCALSTORAGE_KEYS) {
-    localStorage.removeItem(key);
-  }
+  void platform.tokenStore.clear();
 }
