@@ -1,6 +1,7 @@
 import type { AuthResponse } from "@/helper/auth";
 import { translateBackendError } from "@/helper/errors";
 import i18n from "@/i18n";
+import { ApiError, fetchWithTimeout } from "@/lib/http";
 import { clearAuth, getAccessToken, getRefreshToken, setSession } from "@/lib/token-store";
 
 // Re-export da fonte única de token, para manter a superfície pública estável.
@@ -40,7 +41,7 @@ async function refreshAccessToken(): Promise<boolean> {
   if (!refreshToken || !getAccessToken()) return false;
 
   try {
-    const response = await fetch(`${BASE_URL}/Auth/RefreshToken`, {
+    const response = await fetchWithTimeout(`${BASE_URL}/Auth/RefreshToken`, {
       method: "POST",
       headers: getAuthHeaders(),
       body: JSON.stringify({ refreshToken }),
@@ -88,7 +89,7 @@ function withAuthHeaders(options: RequestInit): RequestInit {
  * - Clears auth state and fires "auth:unauthorized" only when refresh fails
  */
 export async function authFetch(url: string, options: RequestInit = {}): Promise<Response> {
-  const response = await fetch(url, withAuthHeaders(options));
+  const response = await fetchWithTimeout(url, withAuthHeaders(options));
   if (response.status !== 401) return response;
 
   const refreshed = await refreshOnce();
@@ -97,7 +98,7 @@ export async function authFetch(url: string, options: RequestInit = {}): Promise
     return response;
   }
 
-  const retry = await fetch(url, withAuthHeaders(options));
+  const retry = await fetchWithTimeout(url, withAuthHeaders(options));
   if (retry.status === 401) failAuth();
   return retry;
 }
@@ -119,8 +120,7 @@ type ApiErrorBody = {
   code?: string;
 };
 
-/** Erro cuja mensagem já é específica e está no idioma da tela. */
-export class ApiError extends Error {}
+export { ApiError } from "@/lib/http";
 
 async function toError(response: Response, fallback: string): Promise<Error> {
   const message = await getResponseErrorMessage(response, fallback);
@@ -196,7 +196,7 @@ async function request({ method, path, params, body, auth = true }: RequestInput
   if (auth) return authFetch(url, init);
 
   // Public call: no token, and 401 must not clear auth / redirect (e.g. wrong login password).
-  return fetch(url, { ...init, headers: { "Content-Type": "application/json" } });
+  return fetchWithTimeout(url, { ...init, headers: { "Content-Type": "application/json" } });
 }
 
 export async function getJson<T>(path: string, params?: QueryParams, fallback = DEFAULT_FALLBACK): Promise<T> {
