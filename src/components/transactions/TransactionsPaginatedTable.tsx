@@ -54,26 +54,26 @@ export function TransactionsPaginatedTable({
         {isLoading && transactions.length === 0 ? (
           <TableLoadingState columns={TABLE_COLUMN_COUNT} rows={8} />
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-[120px]">{t("colDate")}</TableHead>
-                <TableHead className="w-[120px]">{t("colName")}</TableHead>
-                <TableHead className="w-[120px]">{t("colCategory")}</TableHead>
-                <TableHead className="w-[120px]">{t("colType")}</TableHead>
-                <TableHead className="w-[120px]">{t("colAmount")}</TableHead>
-                <TableHead className="w-[120px]">{t("colStatus")}</TableHead>
-                <TableHead className="w-[120px]">{t("colContactName")}</TableHead>
-                <TableHead className="w-[120px]">{t("colRecurrence")}</TableHead>
-                <TableHead className="w-[100px]">{t("colInstallments")}</TableHead>
-                <TableHead className="w-[150px]">{t("colActions")}</TableHead>
+          <Table role="table" className="block md:table">
+            <TableHeader className="hidden md:table-header-group">
+              <TableRow role="row">
+                <TableHead role="columnheader" className="w-[120px]">{t("colDate")}</TableHead>
+                <TableHead role="columnheader" className="w-[120px]">{t("colName")}</TableHead>
+                <TableHead role="columnheader" className="w-[120px]">{t("colCategory")}</TableHead>
+                <TableHead role="columnheader" className="w-[120px]">{t("colType")}</TableHead>
+                <TableHead role="columnheader" className="w-[120px]">{t("colAmount")}</TableHead>
+                <TableHead role="columnheader" className="w-[120px]">{t("colStatus")}</TableHead>
+                <TableHead role="columnheader" className="w-[120px]">{t("colContactName")}</TableHead>
+                <TableHead role="columnheader" className="w-[120px]">{t("colRecurrence")}</TableHead>
+                <TableHead role="columnheader" className="w-[100px]">{t("colInstallments")}</TableHead>
+                <TableHead role="columnheader" className="w-[150px]">{t("colActions")}</TableHead>
               </TableRow>
             </TableHeader>
 
-            <TableBody>
+            <TableBody className="block md:table-row-group">
               {transactions.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={TABLE_COLUMN_COUNT}>
+                <TableRow role="row" className="block md:table-row">
+                  <TableCell role="cell" className="block md:table-cell" colSpan={TABLE_COLUMN_COUNT}>
                     <div className="empty-state">
                       <ReceiptText className="w-6 h-6 text-muted-foreground" />
                       <p className="text-sm font-medium text-foreground">{t("emptyTitle")}</p>
@@ -83,13 +83,13 @@ export function TransactionsPaginatedTable({
                 </TableRow>
               ) : (
                 transactions.map((transaction) => (
-                  <TableRow key={transaction.id} className="table-row-lift">
-                    <TableCell className="truncate">
+                  <TableRow key={transaction.id} role="row" className="table-row-lift grid grid-cols-2 gap-x-3 gap-y-2 p-3 md:table-row md:p-0">
+                    <TableCell role="cell" data-label={t("colDate")} className="break-words md:truncate block md:table-cell before:block before:text-xs before:text-muted-foreground before:content-[attr(data-label)] md:before:content-none">
                       {formatDateOnly(transaction.competenceDate ?? transaction.createdDate) || "-"}
                     </TableCell>
-                    <TableCell className="truncate">{transaction.name ?? "-"}</TableCell>
-                    <TableCell className="truncate">{transaction.category?.name ?? "-"}</TableCell>
-                    <TableCell className="truncate">
+                    <TableCell role="cell" data-label={t("colName")} className="break-words md:truncate block md:table-cell before:block before:text-xs before:text-muted-foreground before:content-[attr(data-label)] md:before:content-none">{transaction.name ?? "-"}</TableCell>
+                    <TableCell role="cell" data-label={t("colCategory")} className="break-words md:truncate block md:table-cell before:block before:text-xs before:text-muted-foreground before:content-[attr(data-label)] md:before:content-none">{transaction.category?.name ?? "-"}</TableCell>
+                    <TableCell role="cell" data-label={t("colType")} className="break-words md:truncate block md:table-cell before:block before:text-xs before:text-muted-foreground before:content-[attr(data-label)] md:before:content-none">
                       {transaction.typeTransaction === TRANSACTION_TYPE.EXPENSE
                         ? t("typeExpense")
                         : transaction.typeTransaction === TRANSACTION_TYPE.INCOME
@@ -97,15 +97,17 @@ export function TransactionsPaginatedTable({
                           : "-"}
                     </TableCell>
                     <TableCell
-                      className={`text-right font-medium ${transaction.typeTransaction === TRANSACTION_TYPE.EXPENSE ? "text-destructive" : "text-success"}`}
+                      role="cell"
+                      data-label={t("colAmount")}
+                      className={`block md:table-cell before:block before:text-xs before:font-normal before:text-muted-foreground before:content-[attr(data-label)] md:before:content-none md:text-right font-medium ${transaction.typeTransaction === TRANSACTION_TYPE.EXPENSE ? "text-destructive" : "text-success"}`}
                     >
                       {formatBRL(Number(transaction.amount) || 0)}
                     </TableCell>
-                    <TableCell className="truncate">{transaction.paid === true ? t("yes") : transaction.paid === false ? t("no") : "-"}</TableCell>
-                    <TableCell className="truncate">{transaction.contact?.name ?? "-"}</TableCell>
-                    <TableCell className="truncate">{transaction.recurrence && RECURRENCE_LABEL_KEY[transaction.recurrence] ? t(`recLabel.${RECURRENCE_LABEL_KEY[transaction.recurrence]}`) : (transaction.recurrence ?? "-")}</TableCell>
-                    <TableCell className="truncate">{transaction.quantityOfInstallment ?? "-"}</TableCell>
-                    <TableCell className="text-right">
+                    <TableCell role="cell" data-label={t("colStatus")} className="break-words md:truncate block md:table-cell before:block before:text-xs before:text-muted-foreground before:content-[attr(data-label)] md:before:content-none">{transaction.paid === true ? t("yes") : transaction.paid === false ? t("no") : "-"}</TableCell>
+                    <TableCell role="cell" data-label={t("colContactName")} className="break-words md:truncate block md:table-cell before:block before:text-xs before:text-muted-foreground before:content-[attr(data-label)] md:before:content-none">{transaction.contact?.name ?? "-"}</TableCell>
+                    <TableCell role="cell" data-label={t("colRecurrence")} className="break-words md:truncate block md:table-cell before:block before:text-xs before:text-muted-foreground before:content-[attr(data-label)] md:before:content-none">{transaction.recurrence && RECURRENCE_LABEL_KEY[transaction.recurrence] ? t(`recLabel.${RECURRENCE_LABEL_KEY[transaction.recurrence]}`) : (transaction.recurrence ?? "-")}</TableCell>
+                    <TableCell role="cell" data-label={t("colInstallments")} className="break-words md:truncate block md:table-cell before:block before:text-xs before:text-muted-foreground before:content-[attr(data-label)] md:before:content-none">{transaction.quantityOfInstallment ?? "-"}</TableCell>
+                    <TableCell role="cell" data-label={t("colActions")} className="text-right block md:table-cell before:block before:text-xs before:text-muted-foreground before:content-[attr(data-label)] md:before:content-none col-span-2">
                       <div className="flex justify-end gap-2">
                         <Button
                           variant="ghost"
