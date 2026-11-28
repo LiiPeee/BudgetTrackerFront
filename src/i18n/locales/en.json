@@ -31,7 +31,9 @@
     "moreCategories": "+{{value}} categories — see the full report",
     "pageNotFound": "Page not found",
     "goHome": "Return to home",
-    "offlineBanner": "No internet connection. Data will load again when it comes back."
+    "offlineBanner": "No internet connection. Data will load again when it comes back.",
+    "updateTitle": "Update the app",
+    "updateDescription": "This version is no longer supported. Install the latest version to continue. Your data is safe."
   },
   "auth": {
     "welcome": "Welcome",

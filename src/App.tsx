@@ -1,4 +1,5 @@
 import { OfflineBanner } from "@/components/layout/OfflineBanner";
+import { UpdateGate } from "@/components/layout/UpdateGate";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
@@ -129,9 +130,11 @@ const App = () => (
           <Toaster />
           <OfflineBanner />
           <Sonner position="top-right" />
-          <BrowserRouter>
-            <AppRoutes />
-          </BrowserRouter>
+          <UpdateGate>
+            <BrowserRouter>
+              <AppRoutes />
+            </BrowserRouter>
+          </UpdateGate>
         </TooltipProvider>
       </QueryClientProvider>
     </HideValuesProvider>

@@ -31,7 +31,9 @@
     "moreCategories": "+{{value}} categorías — vea el informe completo",
     "pageNotFound": "Página no encontrada",
     "goHome": "Volver al inicio",
-    "offlineBanner": "Sin conexión a internet. Los datos volverán a cargar cuando regrese."
+    "offlineBanner": "Sin conexión a internet. Los datos volverán a cargar cuando regrese.",
+    "updateTitle": "Actualiza la app",
+    "updateDescription": "Esta versión ya no es compatible. Instala la versión más reciente para continuar. Tus datos están guardados."
   },
   "auth": {
     "welcome": "Bienvenido",
