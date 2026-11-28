@@ -1,1 +1,0 @@
-async function C(l){const o=t=>(t.items??[]).filter(n=>n!=null),e=await l(1),a=o(e),c=Math.max(e.pageSize||0,a.length,1),s=Math.max(1,Math.ceil((e.totalRecords||a.length)/c));if(s===1)return a;for(let t=2;t<=s;t+=3){const n=Math.min(3,s-t+1),i=await Promise.all(Array.from({length:n},(h,r)=>l(t+r)));a.push(...i.flatMap(o))}return a}export{C as f};

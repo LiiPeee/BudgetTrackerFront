@@ -1,1 +1,0 @@
-import{r as u}from"./index-Ay2fWDpr.js";function e(n,o,t=10){return u.useMemo(()=>{const r=n.length,s=Math.max(1,Math.ceil(r/t)),a=Math.min(Math.max(1,o),s),c=(a-1)*t;return{items:n.slice(c,c+t),currentPage:a,pageSize:t,totalRecords:r,totalPages:s}},[n,o,t])}export{e as u};
