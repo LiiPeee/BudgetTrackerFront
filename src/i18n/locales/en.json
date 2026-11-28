@@ -30,7 +30,8 @@
     "delete": "Delete",
     "moreCategories": "+{{value}} categories — see the full report",
     "pageNotFound": "Page not found",
-    "goHome": "Return to home"
+    "goHome": "Return to home",
+    "offlineBanner": "No internet connection. Data will load again when it comes back."
   },
   "auth": {
     "welcome": "Welcome",
@@ -556,7 +557,10 @@
     "contactExists": "A contact with this name already exists.",
     "budgetExists": "There is already a budget for this category in that month.",
     "priceInvalid": "The price must be greater than zero.",
-    "quantityInvalid": "The quantity must be greater than zero."
+    "quantityInvalid": "The quantity must be greater than zero.",
+    "noConnection": "Could not reach the server. Check your internet and try again.",
+    "serverSlow": "The server is taking too long. Try again.",
+    "serverSlowWrite": "The server took too long. Check whether your change was saved before sending it again."
   },
   "account": {
     "title": "My account",

@@ -30,7 +30,8 @@
     "delete": "Excluir",
     "moreCategories": "+{{value}} categorias — veja o relatório completo",
     "pageNotFound": "Página não encontrada",
-    "goHome": "Voltar ao início"
+    "goHome": "Voltar ao início",
+    "offlineBanner": "Sem conexão com a internet. Os dados voltam a carregar quando ela voltar."
   },
   "auth": {
     "welcome": "Bem-vindo",
@@ -556,7 +557,10 @@
     "contactExists": "Já existe um contato com esse nome.",
     "budgetExists": "Já existe um orçamento para essa categoria nesse mês.",
     "priceInvalid": "O preço deve ser maior que zero.",
-    "quantityInvalid": "A quantidade deve ser maior que zero."
+    "quantityInvalid": "A quantidade deve ser maior que zero.",
+    "noConnection": "Sem conexão com o servidor. Verifique sua internet e tente de novo.",
+    "serverSlow": "O servidor está demorando para responder. Tente de novo.",
+    "serverSlowWrite": "O servidor demorou a responder. Confira se a alteração foi salva antes de enviar de novo."
   },
   "account": {
     "title": "Minha conta",

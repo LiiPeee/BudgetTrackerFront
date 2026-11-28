@@ -1,6 +1,7 @@
 import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { setPlatformAdapters } from "@/platform";
+import { NetworkConnectivity } from "@/platform/native/network-connectivity";
 import { SecureTokenStore } from "@/platform/native/secure-token-store";
 import { ShareFileExporter } from "@/platform/native/share-file-exporter";
 
@@ -8,7 +9,11 @@ import { ShareFileExporter } from "@/platform/native/share-file-exporter";
 export function registerNativeAdapters(): void {
   if (!Capacitor.isNativePlatform()) return;
 
-  setPlatformAdapters({ tokenStore: new SecureTokenStore(), fileExporter: new ShareFileExporter() });
+  setPlatformAdapters({
+    tokenStore: new SecureTokenStore(),
+    fileExporter: new ShareFileExporter(),
+    connectivity: new NetworkConnectivity(),
+  });
 
   // Botão voltar do Android: volta uma tela; na primeira, fecha o app.
   void App.addListener("backButton", ({ canGoBack }) => {
