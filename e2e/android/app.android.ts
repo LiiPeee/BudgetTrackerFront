@@ -61,6 +61,11 @@ test.beforeAll(async ({ playwright }) => {
   const api = new AccountApi(request, token);
   await api.createContact("Mercado");
   await api.createTransaction({ transactionName: "Compra do mês", amount: 150, type: "Expense", category: "Alimentação", contactName: "Mercado" });
+  // Uma parcela em aberto no mês que vem, para o lembrete.
+  await api.createTransaction({
+    transactionName: "Aluguel", amount: 900, type: "Expense", category: "Alimentação", contactName: "Mercado",
+    numberOfInstallment: 1, dateOfInstallment: 15, firstInstallmentInCurrentMonth: false,
+  });
   accountId = accountIdFromToken(token);
 });
 
@@ -134,6 +139,29 @@ test("exportar CSV abre o compartilhamento do sistema", async () => {
   // Com a folha do sistema na frente, a WebView pausa: a foto não pode esperar animações dela.
   capture("4-compartilhar");
   shell("input keyevent KEYCODE_BACK");
+});
+
+test("E23 lembrete agendado no sistema para a conta a pagar; desligando, some", async () => {
+  shell(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`);
+  const page = await launch();
+  await page.goto("https://localhost/account");
+  const toggle = page.getByRole("switch", { name: "Lembrar das contas a pagar" });
+  const scheduled = () =>
+    page.evaluate(async () => {
+      type Pending = { notifications: Array<{ body: string }> };
+      const plugins = (window as unknown as { Capacitor: { Plugins: { LocalNotifications: { getPending(): Promise<Pending> } } } })
+        .Capacitor.Plugins;
+      return (await plugins.LocalNotifications.getPending()).notifications.map((notification) => notification.body);
+    });
+
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  await expect.poll(scheduled).toContain("Aluguel");
+  expect(shell("dumpsys alarm")).toContain(APP);
+  await screenshot(page, "6-lembretes");
+
+  await toggle.click();
+  await expect.poll(scheduled).toEqual([]);
 });
 
 test("E19 modo avião mostra o aviso, que some quando a rede volta", async () => {
