@@ -5,6 +5,7 @@ import { handleBackButton } from "@/platform/native/back-button";
 import { syncSystemBarsWithTheme } from "@/platform/native/system-bars";
 import { DeviceBiometrics } from "@/platform/native/device-biometrics";
 import { NativeScreenPrivacy } from "@/platform/native/native-screen-privacy";
+import { LocalReminders } from "@/platform/native/local-reminders";
 import { CapacitorAppInfo } from "@/platform/native/capacitor-app-info";
 import { NetworkConnectivity } from "@/platform/native/network-connectivity";
 import { SecureTokenStore } from "@/platform/native/secure-token-store";
@@ -21,6 +22,7 @@ export function registerNativeAdapters(): void {
     appInfo: new CapacitorAppInfo(),
     biometrics: new DeviceBiometrics(),
     screenPrivacy: new NativeScreenPrivacy(),
+    reminders: new LocalReminders(),
   });
 
   syncSystemBarsWithTheme();

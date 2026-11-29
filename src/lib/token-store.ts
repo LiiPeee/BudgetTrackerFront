@@ -29,5 +29,7 @@ export function setSession(auth: AuthResponse): void {
 
 export function clearAuth(): void {
   queryClient.clear();
+  // Os lembretes são desta conta: quem entrar depois não pode recebê-los.
+  void platform.reminders.replaceAll([]).catch(() => undefined);
   void platform.tokenStore.clear();
 }
