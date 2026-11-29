@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useHideValues } from "@/contexts/hide-values-context";
+import { getCategoryLabel } from "@/helper/category";
 import { formatBRLMasked, getDefaultYearMonth, getMonthNames } from "@/helper/utils";
 import { useExpenseByCategory } from "@/hooks/transaction/use-expense-by-category";
 import type { TransactionFilterPreset } from "@/hooks/transaction/use-transaction-filters";
@@ -159,7 +160,7 @@ const Reports = () => {
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <div className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: item.fill }} />
-                        <span className="text-sm truncate">{item.category}</span>
+                        <span className="text-sm truncate">{getCategoryLabel(item.category)}</span>
                       </div>
                       <span className="text-sm font-medium text-right">{formatBRLMasked(item.total, isHidden)}</span>
                       <div className="flex flex-col items-end gap-1">

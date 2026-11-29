@@ -74,7 +74,7 @@ test.describe("transações", () => {
 
     // Painel: entra nas despesas do mês.
     await expect(summaryCard(page, "Despesas")).toContainText(brl(123.45));
-    await expect(summaryCard(page, "Economia")).toContainText(/-\s*R\$\s*123,45/);
+    await expect(summaryCard(page, "Saldo")).toContainText(/-\s*R\$\s*123,45/);
 
     await goTo(page, "Transações");
     const created = row(page, "Pão e leite");

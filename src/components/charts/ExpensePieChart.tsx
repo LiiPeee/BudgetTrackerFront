@@ -1,3 +1,4 @@
+import { getCategoryLabel } from "@/helper/category";
 import { formatBRLMasked } from "@/helper/utils";
 import { CategoryChartData } from "@/hooks/transaction/use-expense-by-category";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
@@ -14,7 +15,7 @@ const CustomTooltip = ({ active, payload, isHidden }: CustomTooltipProps) => {
   const data = payload[0].payload;
   return (
     <div className="rounded-lg border border-border/50 bg-background px-3 py-2 text-xs shadow-xl">
-      <p className="font-medium mb-1">{data.category}</p>
+      <p className="font-medium mb-1">{getCategoryLabel(data.category)}</p>
       <p className="text-muted-foreground">{formatBRLMasked(data.total, isHidden)}</p>
       <p className="text-muted-foreground">{data.percentage.toFixed(1)}%</p>
     </div>
@@ -50,7 +51,7 @@ export function ExpensePieChart({ data, totalExpense, compact = false, layout = 
             <PieChart>
               <Pie data={data} cx="50%" cy="50%" innerRadius={70} outerRadius={110} paddingAngle={2} dataKey="total">
                 {data.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.fill} stroke="transparent" aria-label={entry.category} />
+                  <Cell key={`cell-${index}`} fill={entry.fill} stroke="transparent" aria-label={getCategoryLabel(entry.category)} />
                 ))}
               </Pie>
               <Tooltip content={<CustomTooltip isHidden={isHidden} />} />
@@ -66,7 +67,7 @@ export function ExpensePieChart({ data, totalExpense, compact = false, layout = 
           {data.map((item) => (
             <div key={item.category} className="flex items-center gap-2 text-sm">
               <div className="w-3 h-3 rounded-sm shrink-0" style={{ backgroundColor: item.fill }} />
-              <span className="font-medium">{item.category}</span>
+              <span className="font-medium">{getCategoryLabel(item.category)}</span>
               <span className="text-muted-foreground ml-1">{formatBRLMasked(item.total, isHidden)}</span>
               <span className="font-semibold text-right ml-auto">{item.percentage.toFixed(1)}%</span>
             </div>
@@ -87,7 +88,7 @@ export function ExpensePieChart({ data, totalExpense, compact = false, layout = 
           <PieChart>
             <Pie data={data} cx="50%" cy="50%" innerRadius={innerRadius} outerRadius={outerRadius} paddingAngle={2} dataKey="total">
               {data.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.fill} stroke="transparent" aria-label={entry.category} />
+                <Cell key={`cell-${index}`} fill={entry.fill} stroke="transparent" aria-label={getCategoryLabel(entry.category)} />
               ))}
             </Pie>
             <Tooltip content={<CustomTooltip isHidden={isHidden} />} />
@@ -108,7 +109,7 @@ export function ExpensePieChart({ data, totalExpense, compact = false, layout = 
           <div key={item.category} className="flex items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 min-w-0">
               <div className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: item.fill }} />
-              <span className="text-muted-foreground truncate">{item.category}</span>
+              <span className="text-muted-foreground truncate">{getCategoryLabel(item.category)}</span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {!compact && (

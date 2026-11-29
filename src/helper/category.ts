@@ -1,3 +1,5 @@
+import i18n from "@/i18n";
+
 export interface Category {
   name?: string;
   description?: string;
@@ -41,6 +43,12 @@ export function toCategoryKey(category: string): string {
     .replace(/\p{M}/gu, "")
     .replace(/\s+/g, "_")
     .replace(/[^a-z0-9_]/g, "");
+}
+
+/** Nome da categoria no idioma da tela; categorias fora da lista aparecem como vieram. */
+export function getCategoryLabel(name: string | null | undefined): string {
+  if (!name) return "-";
+  return i18n.t(`transactions:categories.${toCategoryKey(name)}`, { defaultValue: name });
 }
 
 export enum CategoryList {
