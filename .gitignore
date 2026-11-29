@@ -35,3 +35,12 @@ dist-ssr
 # Chaves de assinatura nunca entram no repositório.
 *.jks
 *.keystore
+
+# Arquivos só deste computador: rascunhos, anotações, cópias do banco e caches.
+_local/
+*.local.md
+*.tsbuildinfo
+*.pem
+*.pfx
+*.dump
+backup*.sql
