@@ -2,6 +2,7 @@ import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { setPlatformAdapters } from "@/platform";
 import { handleBackButton } from "@/platform/native/back-button";
+import { keepListsOpenWhenKeyboardCloses } from "@/platform/native/keyboard-resize";
 import { syncSystemBarsWithTheme } from "@/platform/native/system-bars";
 import { DeviceBiometrics } from "@/platform/native/device-biometrics";
 import { NativeScreenPrivacy } from "@/platform/native/native-screen-privacy";
@@ -28,6 +29,7 @@ export function registerNativeAdapters(): void {
   });
 
   syncSystemBarsWithTheme();
+  keepListsOpenWhenKeyboardCloses();
 
   void App.addListener("backButton", ({ canGoBack }) => handleBackButton(canGoBack, () => void App.exitApp()));
 }
