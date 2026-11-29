@@ -1,75 +1,16 @@
 // O app de verdade no Android. O Playwright controla a WebView; o que é do sistema (fechar o app,
 // botão voltar, modo avião, menu de compartilhamento) vai por adb.
-import { _android, type AndroidDevice, expect, type Locator, type Page, test } from "@playwright/test";
-import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { type AndroidDevice, expect, test } from "@playwright/test";
 import { type Account, AccountApi, accountIdFromToken, createVerifiedAccount, signInByApi } from "../support/api";
-import { API_PORT } from "../support/env";
-
-const APP = "app.budgettracker.mobile";
-const APK = "android/app/build/outputs/apk/debug/app-debug.apk";
-const SCREENSHOTS = "test-results/android";
-
-const adb = (...args: string[]) => execFileSync("adb", args, { maxBuffer: 20 * 1024 * 1024 });
-const shell = (command: string) => adb("shell", command).toString();
-
-/** Foto da tela do aparelho, inclusive do que é do sistema. */
-function capture(name: string) {
-  mkdirSync(SCREENSHOTS, { recursive: true });
-  writeFileSync(`${SCREENSHOTS}/${name}.png`, adb("exec-out", "screencap", "-p"));
-}
-
-/** Espera a transição de entrada da tela terminar. */
-const settled = (page: Page) =>
-  page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
-
-/** Foto de uma tela do app, depois que a transição de entrada termina. */
-async function screenshot(page: Page, name: string) {
-  await settled(page);
-  capture(name);
-}
-
-/**
- * Deixa o interruptor no estado pedido. Logo depois de carregar uma tela, a WebView às vezes
- * descarta o toque (o app nem o recebe); só toca de novo se nada mudou.
- */
-async function setSwitch(page: Page, toggle: Locator, on: boolean) {
-  await settled(page);
-  await expect(async () => {
-    if ((await toggle.isChecked()) !== on) await toggle.click();
-    await expect(toggle).toBeChecked({ checked: on, timeout: 3_000 });
-  }).toPass({ timeout: 30_000 });
-}
+import { adb, APP, capture, closeApp, connect, keepEvidence, launch, preparePreferences, screenshot, setSwitch, shell } from "./device";
 
 let device: AndroidDevice;
 let account: Account;
 
-/** Abre o app (ou volta a ele) e devolve a página da WebView. */
-async function launch(): Promise<Page> {
-  shell(`am start -W -n ${APP}/.MainActivity`);
-  const view = await device.webView({ pkg: APP }, { timeout: 60_000 });
-  const page = await view.page();
-  await page.waitForLoadState("domcontentloaded");
-  return page;
-}
-
-async function closeApp(): Promise<void> {
-  shell(`am force-stop ${APP}`);
-  await expect.poll(() => device.webViews().filter((view) => view.pkg() === APP).length).toBe(0);
-}
-
 test.describe.configure({ mode: "serial" });
 
 test.beforeAll(async ({ playwright }) => {
-  // O emulador do CI é lento, e o aviso "app não responde" de outros apps ficaria na frente do
-  // nosso, recebendo os toques e o botão voltar.
-  shell("settings put global hide_error_dialogs 1");
-  shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS");
-  adb("install", "-r", APK);
-  shell(`pm clear ${APP}`);
-  // A API de teste roda nesta máquina; para o aparelho, é o localhost dele.
-  adb("reverse", `tcp:${API_PORT}`, `tcp:${API_PORT}`);
-  [device] = await _android.devices({ omitDriverInstall: true });
+  device = await connect();
 
   const request = await playwright.request.newContext();
   account = await createVerifiedAccount(request, "android");
@@ -87,16 +28,9 @@ test.beforeAll(async ({ playwright }) => {
 
 let accountId: string;
 
-// Quando algo falha, guarda o log do Android (mostra cada chamada a plugin) e a tela do momento.
 // O Playwright exige desestruturar o primeiro argumento.
 // eslint-disable-next-line no-empty-pattern
-test.afterEach(({}, testInfo) => {
-  if (testInfo.status === testInfo.expectedStatus) return;
-  const name = testInfo.title.split(" ")[0];
-  capture(`falha-${name}`);
-  const lines = adb("logcat", "-d", "-v", "time").toString().split("\n");
-  writeFileSync(`${SCREENSHOTS}/falha-${name}.log`, lines.filter((line) => /Capacitor|Console|AndroidRuntime|LocalNotif/.test(line)).join("\n"));
-});
+test.afterEach(({}, testInfo) => keepEvidence(testInfo));
 
 test.afterAll(async () => {
   shell("cmd connectivity airplane-mode disable");
@@ -104,14 +38,8 @@ test.afterAll(async () => {
 });
 
 test("abre, entra e respeita a barra de status", async () => {
-  const page = await launch();
-  // O emulador é em inglês e o tour cobriria a tela.
-  await page.evaluate((id) => {
-    localStorage.setItem("i18nextLng", "pt-BR");
-    localStorage.setItem("product-tour-done", "true");
-    localStorage.setItem(`product-tour-done:${id}`, "true");
-  }, accountId);
-  await page.reload();
+  const page = await launch(device);
+  await preparePreferences(page, [accountId]);
   await expect(page.getByLabel("Email")).toBeVisible();
   await screenshot(page, "1-login");
 
@@ -133,8 +61,8 @@ test("abre, entra e respeita a barra de status", async () => {
 });
 
 test("E21 fechar e reabrir o app continua conectado", async () => {
-  await closeApp();
-  const page = await launch();
+  await closeApp(device);
+  const page = await launch(device);
 
   // A rota inicial é a de login; o que prova a sessão guardada é abrir uma tela protegida.
   await page.goto("https://localhost/dashboard");
@@ -142,7 +70,7 @@ test("E21 fechar e reabrir o app continua conectado", async () => {
 });
 
 test("botão voltar fecha o formulário sem sair da tela", async () => {
-  const page = await launch();
+  const page = await launch(device);
   await page.locator(".bottom-nav").getByRole("link", { name: "Transações" }).click();
   await page.getByRole("button", { name: "Nova Transação" }).click();
   const dialog = page.getByRole("dialog", { name: "Nova Transação" });
@@ -158,7 +86,7 @@ test("botão voltar fecha o formulário sem sair da tela", async () => {
 });
 
 test("exportar CSV abre o compartilhamento do sistema", async () => {
-  const page = await launch();
+  const page = await launch(device);
   await page.locator(".bottom-nav").getByRole("link", { name: "Transações" }).click();
   await page.getByRole("button", { name: "Exportar CSV" }).click();
 
@@ -170,7 +98,7 @@ test("exportar CSV abre o compartilhamento do sistema", async () => {
 
 test("E23 lembrete agendado no sistema para a conta a pagar; desligando, some", async () => {
   shell(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`);
-  const page = await launch();
+  const page = await launch(device);
   await page.goto("https://localhost/account");
   const toggle = page.getByRole("switch", { name: "Lembrar das contas a pagar" });
   const scheduled = () =>
@@ -198,7 +126,7 @@ test("E23 lembrete agendado no sistema para a conta a pagar; desligando, some", 
 });
 
 test("E19 modo avião mostra o aviso, que some quando a rede volta", async () => {
-  const page = await launch();
+  const page = await launch(device);
   const banner = page.getByRole("status").filter({ hasText: "Sem conexão com a internet" });
   await expect(banner).toBeHidden();
 
