@@ -71,6 +71,17 @@ test.beforeAll(async ({ playwright }) => {
 
 let accountId: string;
 
+// Quando algo falha, guarda o log do Android (mostra cada chamada a plugin) e a tela do momento.
+test.afterEach(({}, testInfo) => {
+  if (testInfo.status === testInfo.expectedStatus) return;
+  const name = testInfo.title.split(" ")[0];
+  capture(`falha-${name}`);
+  const lines = adb("logcat", "-d", "-v", "time").toString().split("
+");
+  writeFileSync(`${SCREENSHOTS}/falha-${name}.log`, lines.filter((line) => /Capacitor|Console|AndroidRuntime|LocalNotif/.test(line)).join("
+"));
+});
+
 test.afterAll(async () => {
   shell("cmd connectivity airplane-mode disable");
   await device?.close();
@@ -154,6 +165,7 @@ test("E23 lembrete agendado no sistema para a conta a pagar; desligando, some", 
       return (await plugins.LocalNotifications.getPending()).notifications.map((notification) => notification.body);
     });
 
+  adb("logcat", "-c");
   await toggle.click();
   await expect(toggle).toBeChecked();
   await expect.poll(scheduled).toContain("Aluguel");
