@@ -6,6 +6,7 @@ import { syncSystemBarsWithTheme } from "@/platform/native/system-bars";
 import { DeviceBiometrics } from "@/platform/native/device-biometrics";
 import { NativeScreenPrivacy } from "@/platform/native/native-screen-privacy";
 import { LocalReminders } from "@/platform/native/local-reminders";
+import { NativeGoogleAuth } from "@/platform/native/native-google-auth";
 import { CapacitorAppInfo } from "@/platform/native/capacitor-app-info";
 import { NetworkConnectivity } from "@/platform/native/network-connectivity";
 import { SecureTokenStore } from "@/platform/native/secure-token-store";
@@ -20,6 +21,7 @@ export function registerNativeAdapters(): void {
     fileExporter: new ShareFileExporter(),
     connectivity: new NetworkConnectivity(),
     appInfo: new CapacitorAppInfo(),
+    externalAuth: new NativeGoogleAuth(import.meta.env.VITE_CLIENT_ID as string | undefined),
     biometrics: new DeviceBiometrics(),
     screenPrivacy: new NativeScreenPrivacy(),
     reminders: new LocalReminders(),
