@@ -26,7 +26,8 @@ async function openEntries(now: Date) {
 
 /** Refaz a agenda a partir do que está no servidor: o que foi pago ou excluído sai dela. */
 export async function syncReminders(now = new Date()): Promise<void> {
-  if (!areRemindersEnabled() || !getAccessToken()) return;
+  const wanted = () => areRemindersEnabled() && Boolean(getAccessToken());
+  if (!wanted()) return;
 
   const entries = (await openEntries(now)).map((transaction) => ({
     id: transaction.id,
@@ -35,6 +36,9 @@ export async function syncReminders(now = new Date()): Promise<void> {
     paid: Boolean(transaction.paid),
     isExpense: transaction.typeTransaction === TRANSACTION_TYPE.EXPENSE,
   }));
+
+  // Enquanto a consulta rodava, a pessoa pode ter desligado os lembretes ou saído da conta.
+  if (!wanted()) return;
 
   // Só o nome: a notificação aparece na tela de bloqueio, então o valor fica no app.
   await platform.reminders.replaceAll(
@@ -53,7 +57,9 @@ export async function setRemindersEnabled(enabled: boolean): Promise<boolean> {
   if (enabled) localStorage.setItem(KEY, "true");
   else localStorage.removeItem(KEY);
 
-  if (enabled) await syncReminders();
+  // A agenda é montada em segundo plano: a escolha não depende da rede. Se falhar agora, a próxima
+  // mudança nas transações tenta de novo.
+  if (enabled) void syncReminders().catch(() => undefined);
   else await platform.reminders.replaceAll([]);
   return true;
 }
