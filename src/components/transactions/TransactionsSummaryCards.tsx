@@ -1,7 +1,7 @@
 import { ErrorStateCard } from "@/components/ui/async-state";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useHideValues } from "@/contexts/hide-values-context";
-import { formatBRLMasked } from "@/helper/utils";
+import { balanceTone, formatBRLMasked } from "@/helper/utils";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -50,7 +50,7 @@ export function TransactionsSummaryCards({ incomeMonthTotal, expenseMonthTotal, 
           <CardTitle className="text-sm font-medium text-muted-foreground">{t("balance")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className={`text-2xl lg:text-3xl font-bold ${economyMonthTotal >= 0 ? "text-success" : "text-destructive"}`}>
+          <div className={`text-2xl lg:text-3xl font-bold ${balanceTone(economyMonthTotal)}`}>
             {formatBRLMasked(economyMonthTotal, isHidden)}
           </div>
           <p className="text-xs text-muted-foreground mt-1">{t("balanceHint")}</p>

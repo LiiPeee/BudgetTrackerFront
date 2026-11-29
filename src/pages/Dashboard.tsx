@@ -12,7 +12,7 @@ import { RefreshAllButton } from "@/components/ui/RefreshAll";
 import { TRANSACTION_CATEGORY_OPTIONS } from "@/constants/transaction-categories";
 import { useHideValues } from "@/contexts/hide-values-context";
 import { summarizeBudgetAlerts } from "@/helper/budget";
-import { formatBRLMasked } from "@/helper/utils";
+import { balanceTone, cn, formatBRLMasked } from "@/helper/utils";
 import { useBudgetAlerts } from "@/hooks/budget/use-budget-alerts";
 import { useContact } from "@/hooks/contact/use-contact";
 import { useTransaction } from "@/hooks/transaction/use-create-transaction";
@@ -138,15 +138,20 @@ const Dashboard = () => {
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl reveal-up stagger-3 overflow-hidden border-primary/20 bg-gradient-to-br from-primary/5 to-primary/10">
+          <Card
+            className={cn(
+              "rounded-2xl reveal-up stagger-3 overflow-hidden bg-gradient-to-br",
+              economyMonthTotal < 0 ? "border-destructive/20 from-destructive/5 to-destructive/10" : "border-primary/20 from-primary/5 to-primary/10",
+            )}
+          >
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">{t("savings")}</CardTitle>
-              <div className="w-8 h-8 rounded-full bg-primary/15 flex items-center justify-center">
-                <DollarSign className="w-4 h-4 text-primary" />
+              <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+                <DollarSign className={cn("w-4 h-4", balanceTone(economyMonthTotal))} />
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl lg:text-4xl font-bold text-primary tabular-nums">{formatBRLMasked(economyMonthTotal, isHidden)}</div>
+              <div className={cn("text-3xl lg:text-4xl font-bold tabular-nums", balanceTone(economyMonthTotal))}>{formatBRLMasked(economyMonthTotal, isHidden)}</div>
               <p className="text-xs text-muted-foreground mt-1 capitalize">{monthLabel}</p>
             </CardContent>
           </Card>
