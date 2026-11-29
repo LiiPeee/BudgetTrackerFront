@@ -22,6 +22,7 @@ export function useExpenseByCategory(month?: number, year?: number) {
   return {
     chartData: (query.data?.chartData ?? []) as CategoryChartData[],
     totalExpense: query.data?.total ?? 0,
+    transactions: query.data?.transactions ?? [],
     pending: pendingExpenses(query.data?.transactions ?? []),
     isLoading: query.isPending || query.isFetching,
     error: query.error ? getErrorMessage(query.error, i18n.t("dashboard:expenseChartError")) : null,

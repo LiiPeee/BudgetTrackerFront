@@ -97,7 +97,8 @@ test.describe("autenticação", () => {
 
     await goTo(page, "Transações");
     const table = page.getByRole("table");
-    await expect(table.getByText("Nenhuma transação encontrada")).toBeVisible();
+    // No celular a lista vazia não é uma tabela.
+    await expect(page.getByText("Nenhuma transação encontrada")).toBeVisible();
     await expect(dataRows(table)).toHaveCount(0);
     await expect(page.getByText("Compra de A")).toHaveCount(0);
   });

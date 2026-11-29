@@ -1,5 +1,6 @@
 import { AppLockCard } from "@/components/layout/AppLockCard";
 import { Header } from "@/components/layout/Header";
+import { PreferencesCard } from "@/components/layout/PreferencesCard";
 import { RemindersCard } from "@/components/layout/RemindersCard";
 import { ErrorStateCard } from "@/components/ui/async-state";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -59,6 +60,8 @@ export default function Account() {
       <Header />
       <main className="mx-auto w-full max-w-xl space-y-5 px-4 py-5 md:py-6">
         <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
+
+        <PreferencesCard />
 
         <AppLockCard />
 

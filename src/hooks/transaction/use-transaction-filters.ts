@@ -13,6 +13,21 @@ type ActiveQueryKind =
   | { kind: "paid"; paid: boolean }
   | { kind: "installments"; typeName: string };
 
+export type QuickFilter = "all" | "open" | "income";
+
+const QUICK_FILTERS: Record<QuickFilter, ActiveQueryKind> = {
+  all: { kind: "all" },
+  open: { kind: "paid", paid: false },
+  income: { kind: "type", typeName: "INCOME" },
+};
+
+function toQuickFilter(active: ActiveQueryKind): QuickFilter | null {
+  if (active.kind === "all") return "all";
+  if (active.kind === "paid") return active.paid ? null : "open";
+  if (active.kind === "type") return active.typeName === "INCOME" ? "income" : null;
+  return null;
+}
+
 export type TransactionFilterPreset = ActiveQueryKind & { period: { month: number; year: number } };
 
 export function isTransactionFilterPreset(value: unknown): value is TransactionFilterPreset {
@@ -62,6 +77,10 @@ export interface UseTransactionFiltersResult {
   activePeriod: { month: number; year: number };
 
   applyFilters: () => void;
+  /** Filtro de um toque ativo, ou `null` quando vale um filtro montado no cartão. */
+  quickFilter: QuickFilter | null;
+  showQuickFilter: (filter: QuickFilter) => void;
+  showPeriod: (month: number, year: number) => void;
   goToPage: (page: number) => void;
   resetToFirstPage: () => void;
 }
@@ -170,6 +189,24 @@ export function useTransactionFilters(preset?: TransactionFilterPreset): UseTran
     toast.error(i18n.t("transactions:typeRequired"));
   }, [month, year, filterPaid, filterInstallments, filterCategory, filterType, filterContact]);
 
+  const showQuickFilter = useCallback((filter: QuickFilter) => {
+    const kind = QUICK_FILTERS[filter];
+    setFilterCategory("all");
+    setFilterContact("all");
+    setFilterInstallments("all");
+    setFilterType(kind.kind === "type" ? kind.typeName : "all");
+    setFilterPaid(kind.kind === "paid" ? "false" : "all");
+    setActiveQueryKind(kind);
+    setCurrentPage(1);
+  }, []);
+
+  const showPeriod = useCallback((nextMonth: number, nextYear: number) => {
+    setMonth(monthNames[nextMonth - 1]);
+    setYear(String(nextYear));
+    setActivePeriod({ month: nextMonth, year: nextYear });
+    setCurrentPage(1);
+  }, []);
+
   const goToPage = useCallback((page: number) => setCurrentPage(page), []);
   const resetToFirstPage = useCallback(() => setCurrentPage(1), []);
 
@@ -192,6 +229,9 @@ export function useTransactionFilters(preset?: TransactionFilterPreset): UseTran
     currentPage,
     activePeriod,
     applyFilters,
+    quickFilter: toQuickFilter(activeQueryKind),
+    showQuickFilter,
+    showPeriod,
     goToPage,
     resetToFirstPage,
   };

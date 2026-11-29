@@ -6,6 +6,8 @@ export type MonthNavigation = {
   month: number;
   year: number;
   label: string;
+  /** Sem o ano quando é o atual. */
+  shortLabel: string;
   goToPreviousMonth: () => void;
   goToNextMonth: () => void;
   goTo: (month: number, year: number) => void;
@@ -30,6 +32,7 @@ export function useMonthNavigation(): MonthNavigation {
     month,
     year,
     label: `${getMonthNames(i18n.language)[month - 1]} ${year}`,
+    shortLabel: year === initial.year ? getMonthNames(i18n.language)[month - 1] : `${getMonthNames(i18n.language)[month - 1]} ${year}`,
     goToPreviousMonth: () => shiftBy(-1),
     goToNextMonth: () => shiftBy(1),
   };
