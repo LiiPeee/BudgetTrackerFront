@@ -172,7 +172,8 @@ test("E13 tema e valores escondidos continuam depois de fechar o app; escondidos
   // O fundo atrás do relógio acompanha o tema (no meio da barra, longe dos ícones).
   const brightness = () => screenPixel(540, 40).reduce((sum, value) => sum + value, 0) / 3;
   await expect.poll(brightness).toBeLessThan(90);
-  await more.click();
+  // "more" era da janela anterior ao fechamento do app.
+  await page.getByRole("button", { name: "Mais", exact: true }).click();
   await page.getByRole("button", { name: "Ativar tema claro" }).click();
   await page.keyboard.press("Escape");
   await expect.poll(brightness).toBeGreaterThan(200);
