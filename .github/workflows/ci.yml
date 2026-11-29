@@ -108,6 +108,11 @@ jobs:
   emulator:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # As barras do sistema se comportam de um jeito até o Android 14 e de outro a partir do 15.
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [34, 35]
 
     services:
       postgres:
@@ -161,7 +166,7 @@ jobs:
         env:
           E2E_API_DIR: api
         with:
-          api-level: 35
+          api-level: ${{ matrix.api-level }}
           arch: x86_64
           target: google_apis
           profile: pixel_6
@@ -171,6 +176,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           # Um nome por tentativa: uma reexecução não consegue sobrescrever o artefato.
-          name: android-screens-${{ github.run_attempt }}
+          name: android-screens-api${{ matrix.api-level }}-${{ github.run_attempt }}
           path: test-results
           retention-days: 14
