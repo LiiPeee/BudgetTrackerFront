@@ -2,7 +2,7 @@
 import { type AndroidDevice, expect, type Page, test } from "@playwright/test";
 import { type Account, AccountApi, accountIdFromToken, createVerifiedAccount, newAccount, signInByApi, signUpByApi, waitForEmail } from "../support/api";
 import { choose, dataRows, dialog, fillTransactionForm } from "../support/ui";
-import { APP, closeApp, connect, keepEvidence, launch, open, preparePreferences, screenshot, settled, shell, signIn, tapToShow } from "./device";
+import { APP, closeApp, connect, keepEvidence, launch, open, preparePreferences, screenPixel, screenshot, settled, shell, signIn, tapToShow } from "./device";
 
 let device: AndroidDevice;
 let first: Account;
@@ -70,19 +70,37 @@ test("E06 lança, marca como pago, edita e exclui uma transação", async () => 
   await expect(created).toHaveCount(0);
 });
 
+test("lista abre no primeiro toque, mesmo com o teclado aberto", async () => {
+  const page = await launch(device);
+  await open(page, "/transactions-list");
+  const form = dialog(page, "Nova Transação");
+  await tapToShow(page, page.getByRole("button", { name: "Nova Transação" }), form);
+  const name = form.getByLabel("Nome da Transação", { exact: true });
+  await name.click();
+  await name.fill("x");
+  await expect.poll(() => shell("dumpsys input_method")).toContain("mInputShown=true");
+
+  await form.getByLabel("Pago", { exact: true }).click();
+  // O teclado leva um instante para fechar; a lista tem que continuar aberta depois disso.
+  await expect.poll(() => shell("dumpsys input_method")).toContain("mInputShown=false");
+  await page.waitForTimeout(1_000);
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await page.getByRole("option", { name: "Sim", exact: true }).click();
+  await expect(form.getByLabel("Pago", { exact: true })).toHaveText("Sim");
+});
+
 test("teclado: o campo em que se digita continua visível", async () => {
   const page = await launch(device);
   await open(page, "/transactions-list");
   await tapToShow(page, page.getByRole("button", { name: "Nova Transação" }), dialog(page, "Nova Transação"));
   const field = dialog(page, "Nova Transação").getByLabel("Sub Categoria", { exact: true });
-  const fullHeight = await page.evaluate(() => window.visualViewport!.height);
-
   await field.scrollIntoViewIfNeeded();
   await field.click();
   await expect.poll(() => shell("dumpsys input_method")).toContain("mInputShown=true");
 
-  // A área visível encolhe para o teclado, e o campo fica dentro dela.
-  await expect.poll(() => page.evaluate(() => window.visualViewport!.height)).toBeLessThan(fullHeight - 100);
+  // A área visível é bem menor que a tela (o teclado ocupa o resto), e o campo fica dentro dela.
+  // O formulário já abre com o teclado, então a comparação é com a altura da tela.
+  await expect.poll(() => page.evaluate(() => window.screen.height - window.visualViewport!.height)).toBeGreaterThan(200);
   await expect
     .poll(() =>
       field.evaluate((input) => {
@@ -144,7 +162,11 @@ test("E13 tema e valores escondidos continuam depois de fechar o app; escondidos
   await tapToShow(page, page.getByRole("button", { name: "Exibir valores" }), page.getByRole("button", { name: "Ocultar valores" }));
   await expect.poll(appWindow).not.toMatch(/\bSECURE\b/);
   await screenshot(page, "9-tema-escuro");
+  // O fundo atrás do relógio acompanha o tema (no meio da barra, longe dos ícones).
+  const brightness = () => screenPixel(540, 40).reduce((sum, value) => sum + value, 0) / 3;
+  await expect.poll(brightness).toBeLessThan(90);
   await page.getByRole("button", { name: "Ativar tema claro" }).click();
+  await expect.poll(brightness).toBeGreaterThan(200);
 });
 
 test("E04 sair de uma conta e entrar em outra não mostra os dados da primeira", async () => {
