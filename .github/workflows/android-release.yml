@@ -1,0 +1,97 @@
+name: Android release
+
+# Gera o pacote para a Play Store (.aab) e um APK assinado. A chave vem dos segredos do repositório;
+# como criá-la e cadastrá-la: docs/android-release.md.
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Versão mostrada ao usuário (ex.: 1.0.0)"
+        required: true
+        default: "1.0.0"
+  # Mudou o empacotamento: confere que o release ainda monta e assina, com uma chave descartável.
+  pull_request:
+    paths:
+      - .github/workflows/android-release.yml
+      - android/**
+      - capacitor.config.ts
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VITE_API_URL: ${{ vars.MOBILE_API_URL || 'https://budgettracker-kso8.onrender.com/api' }}
+      # Client ID **da Web** do Google; vazio esconde o botão "Entrar com Google" no app.
+      VITE_CLIENT_ID: ${{ vars.MOBILE_GOOGLE_CLIENT_ID }}
+      APP_VERSION_NAME: ${{ inputs.version_name || '0.0.0' }}
+      # A Play Store exige um número que só cresce.
+      APP_VERSION_CODE: ${{ github.run_number }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Prepare the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          store="$RUNNER_TEMP/release.keystore"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$store"
+            password="$KEYSTORE_PASSWORD"; alias="$KEY_ALIAS"; key_password="$KEY_PASSWORD"
+            echo "SIGNED_WITH=release" >> "$GITHUB_ENV"
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then
+            # Só para conferir o processo; este pacote não serve para publicar.
+            password="$(openssl rand -hex 16)"; alias="throwaway"; key_password="$password"
+            echo "::add-mask::$password"
+            keytool -genkeypair -keystore "$store" -storepass "$password" -keypass "$key_password" \
+              -alias "$alias" -keyalg RSA -keysize 2048 -validity 1 -dname "CN=throwaway"
+            echo "SIGNED_WITH=throwaway" >> "$GITHUB_ENV"
+          else
+            echo "::error::Sem ANDROID_KEYSTORE_BASE64. Veja docs/android-release.md."
+            exit 1
+          fi
+          {
+            echo "ANDROID_KEYSTORE_FILE=$store"
+            echo "ANDROID_KEYSTORE_PASSWORD=$password"
+            echo "ANDROID_KEY_ALIAS=$alias"
+            echo "ANDROID_KEY_PASSWORD=$key_password"
+          } >> "$GITHUB_ENV"
+
+      - run: npm ci
+      - run: npm run android:sync
+      - name: Build the signed bundle and APK
+        working-directory: android
+        run: bash ./gradlew bundleRelease assembleRelease --no-daemon
+
+      - name: Verify the signatures
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          # Há várias versões das ferramentas instaladas: usa a mais nova.
+          apksigner="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$apksigner" verify --print-certs "$apk" | grep -E "certificate (DN|SHA-1|SHA-256)"
+          jarsigner -verify android/app/build/outputs/bundle/release/app-release.aab | grep -q "jar verified"
+
+      - uses: actions/upload-artifact@v4
+        if: env.SIGNED_WITH == 'release'
+        with:
+          name: controle-financeiro-release-${{ env.APP_VERSION_NAME }}
+          path: |
+            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/apk/release/*.apk
+          retention-days: 30
