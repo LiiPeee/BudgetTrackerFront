@@ -43,6 +43,10 @@ test("abre, entra e respeita a barra de status", async () => {
   await expect(page.getByLabel("Email")).toBeVisible();
   await screenshot(page, "1-login");
 
+  // Tocar e segurar não pode abrir "Copiar / Selecionar tudo", como em um site; nos campos, pode.
+  const selectable = (selector: string) => page.evaluate((query) => getComputedStyle(document.querySelector(query)!).userSelect, selector);
+  expect(await selectable("button")).toBe("none");
+  expect(await selectable("input")).toBe("text");
   await page.getByLabel("Email").fill(account.email);
   await page.getByLabel("Senha", { exact: true }).fill(account.password);
   await page.getByRole("button", { name: "Entrar" }).click();

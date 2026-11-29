@@ -8,6 +8,9 @@ export function cn(...inputs: ClassValue[]) {
 
 export const formatBRL = (value: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
 
+/** Cor de um saldo: o que ficou negativo não pode parecer coisa boa. */
+export const balanceTone = (value: number) => (value < 0 ? "text-destructive" : "text-success");
+
 export const HIDDEN_VALUE_PLACEHOLDER = "••••••";
 
 export const formatBRLMasked = (value: number, isHidden: boolean) => (isHidden ? HIDDEN_VALUE_PLACEHOLDER : formatBRL(value));

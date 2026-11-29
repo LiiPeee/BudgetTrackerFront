@@ -1,5 +1,4 @@
-import { type Category, toCategoryKey } from "@/helper/category";
-import i18n from "@/i18n";
+import { type Category, getCategoryLabel } from "@/helper/category";
 import { getDefaultYearMonth, monthNames } from "@/helper/utils";
 import { z } from "zod";
 
@@ -118,8 +117,7 @@ export function getBudgetCategoryName(budget: BudgetLimit, fallback = "Sem categ
 
 /** Nome da categoria no idioma da tela; categorias fora da lista aparecem como vieram. */
 export function getBudgetCategoryLabel(budget: BudgetLimit, fallback?: string): string {
-  const name = getBudgetCategoryName(budget, fallback);
-  return i18n.t(`budgets:categories.${toCategoryKey(name)}`, { defaultValue: name });
+  return getCategoryLabel(getBudgetCategoryName(budget, fallback));
 }
 
 export function parseBudgetAmount(value: number | string | undefined): number {
