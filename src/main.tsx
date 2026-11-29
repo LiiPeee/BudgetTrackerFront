@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { queryClient } from "@/lib/query-client";
 import { startReminderSync } from "@/lib/reminder-sync";
 import { loadSession } from "@/lib/token-store";
+import { platform } from "@/platform";
 import { registerNativeAdapters } from "@/platform/native/register";
 import App from "./App.tsx";
 import "@fontsource/outfit/400.css";
@@ -26,6 +27,7 @@ startReminderSync(queryClient);
 // A sessão guardada precisa estar lida antes da primeira tela decidir se há login.
 void loadSession().finally(() => {
   createRoot(document.getElementById("root")!).render(
-    googleClientId ? <GoogleOAuthProvider clientId={googleClientId}>{app}</GoogleOAuthProvider> : app,
+    // No app com Google nativo, o script de login da web não precisa ser carregado.
+    googleClientId && !platform.externalAuth.hasNativeGoogle() ? <GoogleOAuthProvider clientId={googleClientId}>{app}</GoogleOAuthProvider> : app,
   );
 });

@@ -50,7 +50,7 @@ export function ExpensePieChart({ data, totalExpense, compact = false, layout = 
             <PieChart>
               <Pie data={data} cx="50%" cy="50%" innerRadius={70} outerRadius={110} paddingAngle={2} dataKey="total">
                 {data.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.fill} stroke="transparent" />
+                  <Cell key={`cell-${index}`} fill={entry.fill} stroke="transparent" aria-label={entry.category} />
                 ))}
               </Pie>
               <Tooltip content={<CustomTooltip isHidden={isHidden} />} />
@@ -87,7 +87,7 @@ export function ExpensePieChart({ data, totalExpense, compact = false, layout = 
           <PieChart>
             <Pie data={data} cx="50%" cy="50%" innerRadius={innerRadius} outerRadius={outerRadius} paddingAngle={2} dataKey="total">
               {data.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.fill} stroke="transparent" />
+                <Cell key={`cell-${index}`} fill={entry.fill} stroke="transparent" aria-label={entry.category} />
               ))}
             </Pie>
             <Tooltip content={<CustomTooltip isHidden={isHidden} />} />

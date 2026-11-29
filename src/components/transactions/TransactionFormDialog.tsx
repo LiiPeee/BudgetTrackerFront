@@ -117,8 +117,8 @@ export function TransactionFormDialog({
 
               {!editingTransaction && (
                 <>
-                  <FormTextField control={form.control} name="numberOfInstallment" label={t("fieldInstallments")} placeholder={t("fieldInstallmentsPlaceholder")} />
-                  <FormTextField control={form.control} name="dateOfInstallment" label={t("fieldInstallmentDate")} placeholder={t("fieldInstallmentDatePlaceholder")} />
+                  <FormTextField control={form.control} name="numberOfInstallment" inputMode="numeric" label={t("fieldInstallments")} placeholder={t("fieldInstallmentsPlaceholder")} />
+                  <FormTextField control={form.control} name="dateOfInstallment" inputMode="numeric" label={t("fieldInstallmentDate")} placeholder={t("fieldInstallmentDatePlaceholder")} />
                   {hasInstallments && (
                     <FormSelectField control={form.control} name="firstInstallment" label={t("fieldFirstInstallment")} options={firstInstallmentOptions} />
                   )}

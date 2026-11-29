@@ -72,8 +72,8 @@ export function ContactFormDialog({ editingContact, isDialogOpen, onOpenChange, 
               <div className="space-y-4 overflow-y-auto flex-1 pr-1">
                 <FormTextField control={form.control} name="name" label={t("fieldName")} placeholder={t("namePlaceholder")} />
                 <FormTextField control={form.control} name="email" label={t("fieldEmail")} type="email" placeholder={t("emailPlaceholder")} />
-                <FormTextField control={form.control} name="phone" label={t("fieldPhone")} placeholder={t("phonePlaceholder")} />
-                <FormTextField control={form.control} name="document" label={t("fieldDocument")} placeholder={t("documentPlaceholder")} />
+                <FormTextField control={form.control} name="phone" type="tel" autoComplete="tel" label={t("fieldPhone")} placeholder={t("phonePlaceholder")} />
+                <FormTextField control={form.control} name="document" inputMode="numeric" label={t("fieldDocument")} placeholder={t("documentPlaceholder")} />
 
                 <FormField
                   control={form.control}
@@ -100,7 +100,7 @@ export function ContactFormDialog({ editingContact, isDialogOpen, onOpenChange, 
                 <FormTextField control={form.control} name="street" label={t("fieldStreet")} placeholder={t("streetPlaceholder")} />
                 <FormTextField control={form.control} name="city" label={t("fieldCity")} placeholder={t("cityPlaceholder")} />
                 <FormTextField control={form.control} name="state" label={t("fieldState")} placeholder={t("statePlaceholder")} />
-                <FormTextField control={form.control} name="zipCode" label={t("fieldZip")} placeholder={t("zipPlaceholder")} onBlur={() => void handleZipBlur()} />
+                <FormTextField control={form.control} name="zipCode" inputMode="numeric" autoComplete="postal-code" label={t("fieldZip")} placeholder={t("zipPlaceholder")} onBlur={() => void handleZipBlur()} />
                 <FormTextField control={form.control} name="country" label={t("fieldCountry")} placeholder={t("countryPlaceholder")} />
 
                 <FormField
