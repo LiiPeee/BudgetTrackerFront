@@ -2,7 +2,7 @@
 import { type AndroidDevice, expect, type Page, test } from "@playwright/test";
 import { type Account, AccountApi, accountIdFromToken, createVerifiedAccount, signInByApi, waitForEmail } from "../support/api";
 import { choose, dataRows, dialog, fillTransactionForm } from "../support/ui";
-import { APP, closeApp, connect, keepEvidence, launch, open, preparePreferences, screenshot, shell, signIn } from "./device";
+import { APP, closeApp, connect, keepEvidence, launch, open, preparePreferences, screenshot, shell, signIn, tapToShow } from "./device";
 
 let device: AndroidDevice;
 let first: Account;
@@ -49,7 +49,7 @@ const row = (page: Page, text: string) => dataRows(page.getByRole("table")).filt
 test("E06 lança, marca como pago, edita e exclui uma transação", async () => {
   const page = await launch(device);
   await open(page, "/transactions-list");
-  await page.getByRole("button", { name: "Nova Transação" }).click();
+  await tapToShow(page, page.getByRole("button", { name: "Nova Transação" }), dialog(page, "Nova Transação"));
   await fillTransactionForm(page, { name: "Pão e leite", amount: 120, contact: "Mercado", category: "Alimentação", type: "Despesa" });
   await dialog(page, "Nova Transação").getByRole("button", { name: "Criar" }).click();
 
@@ -73,7 +73,7 @@ test("E06 lança, marca como pago, edita e exclui uma transação", async () => 
 test("teclado: o campo em que se digita continua visível", async () => {
   const page = await launch(device);
   await open(page, "/transactions-list");
-  await page.getByRole("button", { name: "Nova Transação" }).click();
+  await tapToShow(page, page.getByRole("button", { name: "Nova Transação" }), dialog(page, "Nova Transação"));
   const field = dialog(page, "Nova Transação").getByLabel("Sub Categoria", { exact: true });
   const fullHeight = await page.evaluate(() => window.visualViewport!.height);
 
@@ -98,8 +98,8 @@ test("teclado: o campo em que se digita continua visível", async () => {
 test("E05 cria um contato, edita e exclui", async () => {
   const page = await launch(device);
   await open(page, "/contacts");
-  await page.getByRole("button", { name: "Novo Contato" }).click();
   const form = page.getByRole("dialog");
+  await tapToShow(page, page.getByRole("button", { name: "Novo Contato" }), form);
   await form.getByLabel("Nome", { exact: true }).fill("Padaria do Bairro");
   await form.getByLabel("E-mail").fill("padaria@e2e.test");
   await form.getByLabel("Telefone").fill("11987654321");
@@ -129,7 +129,7 @@ test("E13 tema e valores escondidos continuam depois de fechar o app; escondidos
   await open(page, "/dashboard");
   expect(appWindow()).not.toMatch(/\bSECURE\b/);
 
-  await page.getByRole("button", { name: "Ativar tema escuro" }).click();
+  await tapToShow(page, page.getByRole("button", { name: "Ativar tema escuro" }), page.getByRole("button", { name: "Ativar tema claro" }));
   await page.getByRole("button", { name: "Ocultar valores" }).click();
   await expect.poll(appWindow).toMatch(/\bSECURE\b/);
 
@@ -141,7 +141,7 @@ test("E13 tema e valores escondidos continuam depois de fechar o app; escondidos
   await expect(page.getByRole("button", { name: "Exibir valores" })).toBeVisible();
   await expect.poll(appWindow).toMatch(/\bSECURE\b/);
 
-  await page.getByRole("button", { name: "Exibir valores" }).click();
+  await tapToShow(page, page.getByRole("button", { name: "Exibir valores" }), page.getByRole("button", { name: "Ocultar valores" }));
   await expect.poll(appWindow).not.toMatch(/\bSECURE\b/);
   await screenshot(page, "9-tema-escuro");
   await page.getByRole("button", { name: "Ativar tema claro" }).click();
@@ -152,8 +152,9 @@ test("E04 sair de uma conta e entrar em outra não mostra os dados da primeira",
   await open(page, "/contacts");
   await expect(row(page, "Mercado")).toBeVisible();
 
-  await page.getByRole("button", { name: "Abrir menu de navegação" }).click();
-  await page.getByRole("button", { name: "Sair" }).click();
+  const signOut = page.getByRole("button", { name: "Sair" });
+  await tapToShow(page, page.getByRole("button", { name: "Abrir menu de navegação" }), signOut);
+  await signOut.click();
   await signIn(page, second);
 
   await page.getByRole("button", { name: "Abrir menu de navegação" }).click();
@@ -165,7 +166,7 @@ test("E04 sair de uma conta e entrar em outra não mostra os dados da primeira",
 test("E16 exclui a conta com o código do e-mail e não entra mais", async ({ request }) => {
   const page = await launch(device);
   await open(page, "/account");
-  await page.getByRole("button", { name: "Enviar código de confirmação" }).click();
+  await tapToShow(page, page.getByRole("button", { name: "Enviar código de confirmação" }), page.getByLabel("Código de confirmação"));
   // O primeiro e-mail foi o de confirmação do cadastro.
   const email = await waitForEmail(request, second.email, 1);
   await page.getByLabel("Código de confirmação").fill(email.code!);
