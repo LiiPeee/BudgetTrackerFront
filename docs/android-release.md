@@ -57,7 +57,29 @@ keytool -list -v -keystore upload-keystore.jks -alias upload
 Para o botão funcionar também no APK de depuração, crie outro client ID Android com a SHA-1 da
 chave de depuração.
 
-## 5. Gerar o pacote
+## 5. Abrir os links do e-mail no app
+
+O link de confirmação de e-mail (`/verify-email/...`) abre o app quando o site declara que confia
+nele. Depois de criar a chave, publique no front o arquivo `public/.well-known/assetlinks.json`:
+
+```json
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.budgettracker.mobile",
+      "sha256_cert_fingerprints": ["SHA-256 DA CHAVE", "SHA-256 DA CHAVE DA PLAY STORE"]
+    }
+  }
+]
+```
+
+As impressões SHA-256 aparecem no `keytool -list -v` (item 4) e no Play Console. O site usado é a
+variável `MOBILE_APP_LINK_HOST` (padrão: `expense-tracker-v2-front.vercel.app`) e precisa ser o
+mesmo de `FrontEndUrl` na API. Sem o arquivo, o link continua abrindo no navegador, como hoje.
+
+## 6. Gerar o pacote
 
 Actions > **Android release** > Run workflow, informando a versão (ex.: `1.0.0`). O artefato traz o
 `.aab` (para a Play Store) e um `.apk` assinado (para instalar direto no aparelho).
