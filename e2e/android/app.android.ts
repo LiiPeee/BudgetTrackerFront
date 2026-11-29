@@ -1,6 +1,6 @@
 // O app de verdade no Android. O Playwright controla a WebView; o que é do sistema (fechar o app,
 // botão voltar, modo avião, menu de compartilhamento) vai por adb.
-import { _android, type AndroidDevice, expect, type Page, test } from "@playwright/test";
+import { _android, type AndroidDevice, expect, type Locator, type Page, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { type Account, AccountApi, accountIdFromToken, createVerifiedAccount, signInByApi } from "../support/api";
@@ -19,10 +19,26 @@ function capture(name: string) {
   writeFileSync(`${SCREENSHOTS}/${name}.png`, adb("exec-out", "screencap", "-p"));
 }
 
+/** Espera a transição de entrada da tela terminar. */
+const settled = (page: Page) =>
+  page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
+
 /** Foto de uma tela do app, depois que a transição de entrada termina. */
 async function screenshot(page: Page, name: string) {
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
+  await settled(page);
   capture(name);
+}
+
+/**
+ * Deixa o interruptor no estado pedido. Logo depois de carregar uma tela, a WebView às vezes
+ * descarta o toque (o app nem o recebe); só toca de novo se nada mudou.
+ */
+async function setSwitch(page: Page, toggle: Locator, on: boolean) {
+  await settled(page);
+  await expect(async () => {
+    if ((await toggle.isChecked()) !== on) await toggle.click();
+    await expect(toggle).toBeChecked({ checked: on, timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
 }
 
 let device: AndroidDevice;
@@ -70,6 +86,17 @@ test.beforeAll(async ({ playwright }) => {
 });
 
 let accountId: string;
+
+// Quando algo falha, guarda o log do Android (mostra cada chamada a plugin) e a tela do momento.
+// O Playwright exige desestruturar o primeiro argumento.
+// eslint-disable-next-line no-empty-pattern
+test.afterEach(({}, testInfo) => {
+  if (testInfo.status === testInfo.expectedStatus) return;
+  const name = testInfo.title.split(" ")[0];
+  capture(`falha-${name}`);
+  const lines = adb("logcat", "-d", "-v", "time").toString().split("\n");
+  writeFileSync(`${SCREENSHOTS}/falha-${name}.log`, lines.filter((line) => /Capacitor|Console|AndroidRuntime|LocalNotif/.test(line)).join("\n"));
+});
 
 test.afterAll(async () => {
   shell("cmd connectivity airplane-mode disable");
@@ -154,14 +181,20 @@ test("E23 lembrete agendado no sistema para a conta a pagar; desligando, some", 
       return (await plugins.LocalNotifications.getPending()).notifications.map((notification) => notification.body);
     });
 
-  await toggle.click();
-  await expect(toggle).toBeChecked();
+  adb("logcat", "-c");
+  await setSwitch(page, toggle, true);
   await expect.poll(scheduled).toContain("Aluguel");
   expect(shell("dumpsys alarm")).toContain(APP);
   await screenshot(page, "6-lembretes");
 
-  await toggle.click();
+  await setSwitch(page, toggle, false);
   await expect.poll(scheduled).toEqual([]);
+
+  // De novo numa tela recém-carregada, onde o problema aparecia.
+  await page.goto("https://localhost/account");
+  await setSwitch(page, toggle, true);
+  await expect.poll(scheduled).toContain("Aluguel");
+  await setSwitch(page, toggle, false);
 });
 
 test("E19 modo avião mostra o aviso, que some quando a rede volta", async () => {

@@ -163,6 +163,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: android-screens
+          # Um nome por tentativa: uma reexecução não consegue sobrescrever o artefato.
+          name: android-screens-${{ github.run_attempt }}
           path: test-results
           retention-days: 14

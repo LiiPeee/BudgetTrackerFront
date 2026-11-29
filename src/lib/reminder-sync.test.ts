@@ -56,6 +56,30 @@ describe("agenda de lembretes", () => {
     expect(localStorage.getItem("dueReminders")).toBeNull();
   });
 
+  it("o botão não espera o servidor para ligar", async () => {
+    vi.mocked(getTransactionsByPaidPaged).mockReturnValue(new Promise(() => undefined));
+
+    await expect(setRemindersEnabled(true)).resolves.toBe(true);
+    expect(localStorage.getItem("dueReminders")).toBe("true");
+  });
+
+  it("desligar no meio de uma sincronização não agenda nada depois", async () => {
+    localStorage.setItem("dueReminders", "true");
+    let answer: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    vi.mocked(getTransactionsByPaidPaged).mockImplementation(async () => {
+      await held;
+      return page([{ id: 7, name: "Aluguel", competenceDate: "2026-12-20", paid: false, typeTransaction: 1 }]);
+    });
+
+    const syncing = syncReminders(now);
+    localStorage.removeItem("dueReminders");
+    answer();
+    await syncing;
+
+    expect(replaceAll).not.toHaveBeenCalled();
+  });
+
   it("desligar cancela tudo", async () => {
     localStorage.setItem("dueReminders", "true");
     await setRemindersEnabled(false);
