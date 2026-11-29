@@ -163,7 +163,8 @@ describe("transactions pages flows", () => {
       expect(mockedGetAllTransactionsPaged).toHaveBeenCalledWith(defaultMonth, defaultYear, 1);
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Consulta por Filtros" }));
+    fireEvent.click(screen.getByRole("button", { name: "Filtrar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Aplicar filtros" }));
     await waitFor(() => {
       expect(mockedGetAllTransactionsPaged).toHaveBeenCalledWith(defaultMonth, defaultYear, 1);
     });

@@ -11,7 +11,7 @@ import { formatBRL, getMonthNames } from "@/helper/utils";
 import { getInstallmentSummary, newTransactionFormSchema, type TransactionForm, transactionFormSchema } from "@/helper/transaction";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
-import { useEffect } from "react";
+import { type ReactNode, useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -24,6 +24,8 @@ type TransactionFormDialogProps = {
   editingTransaction: boolean;
   defaultValues: TransactionForm;
   categoryOptions: readonly string[];
+  /** Botão que abre o formulário; `null` quando a tela só o usa para editar. */
+  trigger?: ReactNode;
 };
 
 export function TransactionFormDialog({
@@ -35,6 +37,7 @@ export function TransactionFormDialog({
   editingTransaction,
   defaultValues,
   categoryOptions,
+  trigger,
 }: TransactionFormDialogProps) {
   const { t, i18n } = useTranslation("transactions");
   const form = useForm<TransactionForm>({
@@ -76,14 +79,18 @@ export function TransactionFormDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogTrigger asChild>
-          <Button className="gap-2" onClick={onPrepareNew}>
-            <Plus className="w-4 h-4" />
-            {t("newTransaction")}
-          </Button>
-        </DialogTrigger>
+        {trigger === null ? null : (
+          <DialogTrigger asChild onClick={onPrepareNew}>
+            {trigger ?? (
+              <Button className="gap-2">
+                <Plus className="w-4 h-4" />
+                {t("newTransaction")}
+              </Button>
+            )}
+          </DialogTrigger>
+        )}
 
-        <DialogContent className="border-glass bg-card/90 backdrop-blur-md">
+        <DialogContent className="border-border bg-card">
           <DialogHeader>
             <DialogTitle>{editingTransaction ? t("editTransaction") : t("newTransaction")}</DialogTitle>
             <DialogDescription>

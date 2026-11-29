@@ -50,7 +50,7 @@ test("abre, entra e respeita a barra de status", async () => {
   await page.getByLabel("Email").fill(account.email);
   await page.getByLabel("Senha", { exact: true }).fill(account.password);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Início" })).toBeVisible();
   await screenshot(page, "2-dashboard");
 
   // Nada pode ficar embaixo do relógio, e o espaço das barras é reservado uma vez só: ou a WebView
@@ -82,7 +82,7 @@ test("E21 fechar e reabrir o app continua conectado", async () => {
 
   // A rota inicial é a de login; o que prova a sessão guardada é abrir uma tela protegida.
   await page.goto("https://localhost/dashboard");
-  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Início" })).toBeVisible();
 });
 
 test("botão voltar fecha o formulário sem sair da tela", async () => {

@@ -10,19 +10,19 @@ export type CategoryChartData = {
 };
 
 export const CHART_COLORS = [
-  "#ef4444",
-  "#f97316",
-  "#eab308",
-  "#22c55e",
-  "#3b82f6",
-  "#8b5cf6",
-  "#ec4899",
-  "#06b6d4",
-  "#84cc16",
-  "#f43f5e",
-  "#64748b",
-  "#f59e0b",
-  "#10b981",
+  "#0f766e",
+  "#1d4ed8",
+  "#b45309",
+  "#6d28d9",
+  "#be123c",
+  "#475569",
+  "#4d7c0f",
+  "#0369a1",
+  "#a16207",
+  "#86198f",
+  "#c2410c",
+  "#94a3b8",
+  "#0d9488",
 ];
 
 function fetchAllTransactionsByType(typeName: "Expense" | "Income", month: number, year: number): Promise<TransactionResponse[]> {
@@ -58,5 +58,6 @@ export async function getCategoryBreakdown(typeName: "Expense" | "Income", month
   return {
     chartData,
     total,
+    transactions,
   };
 }

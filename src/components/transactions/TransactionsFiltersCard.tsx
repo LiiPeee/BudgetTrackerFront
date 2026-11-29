@@ -47,14 +47,14 @@ export function TransactionsFiltersCard({
   const { t, i18n } = useTranslation("transactions");
   const localizedMonths = getMonthNames(i18n.language);
   return (
-    <Card className="surface-card rounded-2xl mb-6 reveal-up stagger-1">
-      <CardHeader>
+    <Card className="mb-4">
+      <CardHeader className="pb-3">
         <CardTitle>{t("filters")}</CardTitle>
       </CardHeader>
 
       <CardContent>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-2 focus-premium rounded-xl p-1">
+        <div className="grid grid-cols-2 items-end gap-3 lg:grid-cols-4">
+          <div className="min-w-0 space-y-1">
             <label className="text-sm font-medium">{t("month")}</label>
             <Select value={month} onValueChange={onChangeMonth}>
               <SelectTrigger aria-label={t("month")}>
@@ -70,7 +70,7 @@ export function TransactionsFiltersCard({
             </Select>
           </div>
 
-          <div className="space-y-2 focus-premium rounded-xl p-1">
+          <div className="min-w-0 space-y-1">
             <label className="text-sm font-medium">{t("year")}</label>
             <Input
               id="year"
@@ -82,12 +82,8 @@ export function TransactionsFiltersCard({
               required
             />
           </div>
-        </div>
-      </CardContent>
 
-      <CardContent>
-        <div className="grid gap-4 md:grid-cols-4">
-          <div className="space-y-2 focus-premium rounded-xl p-1">
+          <div className="min-w-0 space-y-1">
             <label className="text-sm font-medium">{t("colCategory")}</label>
             <Select value={filterCategory} onValueChange={onChangeCategory}>
               <SelectTrigger aria-label={t("colCategory")}>
@@ -106,7 +102,7 @@ export function TransactionsFiltersCard({
             </Select>
           </div>
 
-          <div className="space-y-2 focus-premium rounded-xl p-1">
+          <div className="min-w-0 space-y-1">
             <label className="text-sm font-medium">{t("type")}</label>
             <Select value={filterType} onValueChange={onChangeType}>
               <SelectTrigger aria-label={t("type")}>
@@ -120,7 +116,7 @@ export function TransactionsFiltersCard({
             </Select>
           </div>
 
-          <div className="space-y-2 focus-premium rounded-xl p-1">
+          <div className="min-w-0 space-y-1">
             <label className="text-sm font-medium">{t("contact")}</label>
             <Select value={filterContact} onValueChange={onChangeContact}>
               <SelectTrigger aria-label={t("contact")}>
@@ -137,7 +133,7 @@ export function TransactionsFiltersCard({
             </Select>
           </div>
 
-          <div className="space-y-2 focus-premium rounded-xl p-1">
+          <div className="min-w-0 space-y-1">
             <label className="text-sm font-medium">{t("filterPaidLabel")}</label>
             <Select value={filterPaid} onValueChange={onChangePaid}>
               <SelectTrigger aria-label={t("filterPaidLabel")}>
@@ -151,7 +147,7 @@ export function TransactionsFiltersCard({
             </Select>
           </div>
 
-          <div className="space-y-2 focus-premium rounded-xl p-1">
+          <div className="min-w-0 space-y-1">
             <label className="text-sm font-medium">{t("filterInstallmentsLabel")}</label>
             <Select value={filterInstallments} onValueChange={onChangeInstallments}>
               <SelectTrigger aria-label={t("filterInstallmentsLabel")}>
@@ -163,16 +159,12 @@ export function TransactionsFiltersCard({
               </SelectContent>
             </Select>
           </div>
+
+          <Button className="min-w-0" onClick={onApplyFilters}>
+            {t("applyFilters")}
+          </Button>
         </div>
       </CardContent>
-
-      <Button
-        variant="outline"
-        className="w-full h-16 flex-col gap-2 rounded-b-2xl border-0 border-t border-glass bg-card/45"
-        onClick={onApplyFilters}
-      >
-        {t("applyFilters")}
-      </Button>
     </Card>
   );
 }

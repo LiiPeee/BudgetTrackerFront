@@ -20,6 +20,6 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
-        <item name="windowSplashScreenBackground">#F4F8FA</item>
+        <item name="windowSplashScreenBackground">#F6F7F9</item>
     </style>
 </resources>

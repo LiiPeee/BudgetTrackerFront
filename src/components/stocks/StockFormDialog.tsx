@@ -47,7 +47,7 @@ export function StockFormDialog({ open, onOpenChange, onSubmit }: StockFormDialo
           </Button>
         </DialogTrigger>
 
-        <DialogContent className="border-glass bg-card/90 backdrop-blur-md">
+        <DialogContent className="border-border bg-card">
           <DialogHeader>
             <DialogTitle>{t("newAsset")}</DialogTitle>
             <DialogDescription>{t("formDescription")}</DialogDescription>

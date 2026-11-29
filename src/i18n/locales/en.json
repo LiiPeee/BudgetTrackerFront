@@ -5,7 +5,6 @@
     "logout": "Sign out",
     "loggingOut": "Signing out...",
     "language": "Language",
-    "openMenu": "Open navigation menu",
     "nav": {
       "dashboard": "Dashboard",
       "transactions": "Transactions",
@@ -14,7 +13,9 @@
       "portfolio": "Portfolio",
       "reports": "Reports",
       "account": "My account",
-      "quickAccess": "Quick access"
+      "quickAccess": "Quick access",
+      "more": "More",
+      "moreDescription": "Other screens, language, theme and sign out"
     },
     "loadingData": "Loading data...",
     "loadErrorTitle": "Could not load",
@@ -46,7 +47,14 @@
     "usePassword": "Sign in with password",
     "unlockReason": "Unlock the app",
     "screenErrorTitle": "Could not open this screen",
-    "screenErrorDescription": "Check your connection and try again."
+    "screenErrorDescription": "Check your connection and try again.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "preferences": "Preferences",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "previousPageAria": "Go to previous page",
+    "nextPageAria": "Go to next page"
   },
   "auth": {
     "welcome": "Welcome",
@@ -151,7 +159,26 @@
     "viewBudgets": "View budgets",
     "summaryError": "Could not load the month totals.",
     "expenseChartError": "Could not load expenses by category.",
-    "incomeChartError": "Could not load income by category."
+    "incomeChartError": "Could not load income by category.",
+    "toPay": "To pay",
+    "nothingToPay": "Nothing open this month.",
+    "seeAll": "See all",
+    "leftOver": "Left this month",
+    "shortfall": "Short this month",
+    "spent": "Spent",
+    "received": "Received",
+    "paceLess": "{{value}} less than in {{month}}",
+    "paceMore": "{{value}} more than in {{month}}",
+    "paceSame": "Same as in {{month}}",
+    "paceHint": "spending up to day {{day}} · dotted line: {{month}}",
+    "paceAria": "Cumulative spending this month and the previous one",
+    "whereItWent": "Where it went",
+    "ofSpending": "{{value}}% of spending",
+    "dueToday": "due today",
+    "dueTomorrow": "due tomorrow",
+    "dueOn": "due on day {{day}}",
+    "dueYesterday": "was due yesterday",
+    "overdueOn": "was due on day {{day}}"
   },
   "contacts": {
     "pageTitle": "Contacts",
@@ -216,7 +243,8 @@
     "colCategory": "Category",
     "colValue": "Amount",
     "colPercent": "% of Total",
-    "total": "Total"
+    "total": "Total",
+    "incomeTitle": "Income by category"
   },
   "budgets": {
     "pageTitle": "Budgets",
@@ -278,7 +306,7 @@
     }
   },
   "transactions": {
-    "pageTitle": "All Transactions",
+    "pageTitle": "Transactions",
     "pageSubtitle": "View, filter and manage your transactions with ease",
     "exportCsv": "Export CSV",
     "exporting": "Exporting...",
@@ -404,7 +432,20 @@
     "installmentTotal": "Total: {{installments}} installments of {{amount}} = {{total}}",
     "fieldFirstInstallment": "First installment",
     "firstInstallmentCurrent": "This month ({{month}})",
-    "firstInstallmentNext": "Next month ({{month}})"
+    "firstInstallmentNext": "Next month ({{month}})",
+    "statusOpen": "open",
+    "statusPaid": "paid",
+    "filter": "Filter",
+    "quickAll": "All",
+    "quickOpen": "Open",
+    "quickIncome": "Income",
+    "search": "Search",
+    "searchPlaceholder": "Name, contact or category",
+    "noMatches": "Nothing matches that text.",
+    "leftOver": "Left",
+    "shortfall": "Short",
+    "received": "Received",
+    "spent": "Spent"
   },
   "validation": {
     "emailInvalid": "Invalid email",

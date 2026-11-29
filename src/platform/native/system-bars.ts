@@ -4,7 +4,7 @@ import { registerPlugin, SystemBars, SystemBarsStyle } from "@capacitor/core";
 const WindowBackground = registerPlugin<{ set(options: { color: string }): Promise<void> }>("WindowBackground");
 
 // A cor do cabeçalho em cada tema (--card em index.css).
-const BAR_COLOR = { light: "#FFFFFF", dark: "#141F38" };
+const BAR_COLOR = { light: "#FFFFFF", dark: "#181B21" };
 
 /**
  * As barras do sistema acompanham o tema do app, que pode ser diferente do tema do aparelho: os

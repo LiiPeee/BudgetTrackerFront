@@ -1,5 +1,8 @@
 import { ExpensePieChart } from "@/components/charts/ExpensePieChart";
+import { CategoryBars } from "@/components/dashboard/CategoryBars";
+import { useIncomeByCategory } from "@/hooks/transaction/use-income-by-category";
 import { Header } from "@/components/layout/Header";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { HideValuesToggle } from "@/components/layout/HideValuesToggle";
 import { ErrorStateCard, LoadingStateCard } from "@/components/ui/async-state";
 import { Button } from "@/components/ui/button";
@@ -29,6 +32,7 @@ const Reports = () => {
   const [appliedMonth, setAppliedMonth] = useState(ym.month);
   const [appliedYear, setAppliedYear] = useState(ym.year);
   const { isLoading, error, chartData, totalExpense, refetch } = useExpenseByCategory(appliedMonth, appliedYear);
+  const income = useIncomeByCategory(appliedMonth, appliedYear);
 
   function handleCategoryClick(category: string) {
     const preset: TransactionFilterPreset = {
@@ -58,13 +62,10 @@ const Reports = () => {
   return (
     <div className="page-shell">
       <Header />
-      <main className="container mx-auto px-4 py-8 lg:py-10">
-        <div className="mb-8 rounded-3xl border border-glass bg-card/70 backdrop-blur-md px-6 py-6 shadow-medium reveal-up">
-          <h2 className="text-3xl lg:text-4xl font-bold text-foreground mb-2">{t("pageTitle")}</h2>
-          <p className="text-muted-foreground">{t("pageSubtitle")}</p>
-        </div>
+      <main className="mx-auto w-full max-w-7xl px-4 py-5 md:px-8 md:py-6">
+        <PageHeader title={t("pageTitle")} />
 
-        <Card className="mb-6 rounded-2xl reveal-up stagger-1">
+        <Card className="mb-6 rounded-lg">
           <CardContent className="pt-4">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="flex flex-wrap items-end gap-4">
@@ -100,19 +101,19 @@ const Reports = () => {
                   </Select>
                 </div>
 
-                <Button onClick={handleApplyFilter} disabled={isLoading} className="gap-2 rounded-xl">
+                <Button onClick={handleApplyFilter} disabled={isLoading} className="gap-2 rounded-lg">
                   <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
                   {isLoading ? t("loading") : t("apply")}
                 </Button>
               </div>
 
-              <HideValuesToggle className="rounded-xl border border-glass bg-card/70" />
+              <HideValuesToggle className="rounded-lg border border-border bg-card" />
             </div>
           </CardContent>
         </Card>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <Card className="rounded-2xl reveal-up stagger-2">
+          <Card className="rounded-lg">
             <CardHeader>
               <CardTitle className="text-base font-semibold">
                 {t("chartTitle")} — {selectedMonthLabel} {appliedYear}
@@ -129,7 +130,7 @@ const Reports = () => {
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl reveal-up stagger-3">
+          <Card className="rounded-lg">
             <CardHeader>
               <CardTitle className="text-base font-semibold">{t("detailTitle")}</CardTitle>
             </CardHeader>
@@ -187,6 +188,21 @@ const Reports = () => {
             </CardContent>
           </Card>
         </div>
+
+        <Card className="mt-5">
+          <CardHeader>
+            <CardTitle className="text-base font-semibold">{t("incomeTitle")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {income.isLoading ? (
+              <LoadingStateCard className="h-32" lines={3} />
+            ) : income.error ? (
+              <ErrorStateCard message={income.error} onRetry={() => void income.refetch()} className="h-32" />
+            ) : (
+              <CategoryBars data={income.chartData} isHidden={isHidden} />
+            )}
+          </CardContent>
+        </Card>
       </main>
     </div>
   );

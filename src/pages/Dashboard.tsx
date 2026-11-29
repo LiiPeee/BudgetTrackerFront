@@ -1,204 +1,147 @@
-import { ExpensePieChart } from "@/components/charts/ExpensePieChart";
 import { MonthNavigator } from "@/components/dashboard/MonthNavigator";
+import { DueList, HomeSection, TopCategories } from "@/components/home/HomeLists";
+import { MonthOverview } from "@/components/home/MonthOverview";
+import { SpendingPaceCard } from "@/components/home/SpendingPaceCard";
 import { Header } from "@/components/layout/Header";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { HideValuesToggle } from "@/components/layout/HideValuesToggle";
 import { TransactionFormDialog } from "@/components/transactions/TransactionFormDialog";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ErrorStateCard, LoadingStateCard } from "@/components/ui/async-state";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RefreshAllButton } from "@/components/ui/RefreshAll";
 import { TRANSACTION_CATEGORY_OPTIONS } from "@/constants/transaction-categories";
 import { useHideValues } from "@/contexts/hide-values-context";
 import { summarizeBudgetAlerts } from "@/helper/budget";
-import { balanceTone, cn, formatBRLMasked } from "@/helper/utils";
+import { paceDay, spendingPace } from "@/helper/spending-pace";
+import { formatBRLMasked } from "@/helper/utils";
 import { useBudgetAlerts } from "@/hooks/budget/use-budget-alerts";
 import { useContact } from "@/hooks/contact/use-contact";
 import { useTransaction } from "@/hooks/transaction/use-create-transaction";
 import { useExpenseByCategory } from "@/hooks/transaction/use-expense-by-category";
 import { useFinancialSummary } from "@/hooks/transaction/use-financial-summary";
-import { useIncomeByCategory } from "@/hooks/transaction/use-income-by-category";
+import { useIsCompact } from "@/hooks/use-is-compact";
 import { useMonthNavigation } from "@/hooks/use-month-navigation";
 import { useProductTour } from "@/hooks/use-product-tour";
-import { AlertTriangle, DollarSign, TrendingDown, TrendingUp } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 const Dashboard = () => {
   const { t } = useTranslation("dashboard");
   const { isHidden } = useHideValues();
-  const { month, year, label: monthLabel, goToPreviousMonth, goToNextMonth } = useMonthNavigation();
+  const isCompact = useIsCompact();
+  const { month, year, shortLabel, goToPreviousMonth, goToNextMonth } = useMonthNavigation();
+  const previous = month === 1 ? { month: 12, year: year - 1 } : { month: month - 1, year };
+  const today = new Date();
 
-  const {
-    isFetching: isRefreshingSummary,
-    expenseMonthTotal,
-    incomeMonthTotal,
-    economyMonthTotal,
-    refetch: refetchSummary,
-    hasError: hasSummaryError,
-  } = useFinancialSummary(month, year);
-  const {
-    isLoading: isLoadingChart,
-    error: expenseChartError,
-    chartData,
-    totalExpense,
-    refetch: refetchExpenseChart,
-  } = useExpenseByCategory(month, year);
-  const {
-    isLoading: isLoadingIncomeChart,
-    error: incomeChartError,
-    chartData: incomeChartData,
-    totalIncome,
-    refetch: refetchIncomeChart,
-  } = useIncomeByCategory(month, year);
+  const summary = useFinancialSummary(month, year);
+  const spending = useExpenseByCategory(month, year);
+  const previousSpending = useExpenseByCategory(previous.month, previous.year);
+  const pace = spending.isLoading || previousSpending.isLoading ? null : spendingPace(spending.transactions, previousSpending.transactions, paceDay(month, year, today));
+  const pendingTotal = spending.pending.reduce((total, item) => total + (Number(item.amount) || 0), 0);
 
   const { submitTransaction, onOpenChange, transactionDefaults, editingTransaction, isDialogOpen } = useTransaction();
   const { contacts, getAllContact } = useContact();
   const { data: monthBudgets } = useBudgetAlerts(month, year);
-
   const overBudgetCount = summarizeBudgetAlerts(monthBudgets ?? []).over;
 
   useProductTour("dashboard");
 
-  const isRefreshing = isRefreshingSummary || isLoadingChart || isLoadingIncomeChart;
+  const isRefreshing = summary.isFetching || spending.isLoading;
+  const handleRefresh = async () => {
+    await Promise.all([summary.refetch(), spending.refetch(), previousSpending.refetch()]);
+  };
 
-  async function handleRefresh() {
-    await Promise.all([refetchSummary(), refetchExpenseChart(), refetchIncomeChart()]);
-  }
+  const monthStepper = <MonthNavigator label={shortLabel} onPreviousMonth={goToPreviousMonth} onNextMonth={goToNextMonth} />;
+  const tools = (
+    <div className="flex items-center">
+      <HideValuesToggle className="hover:bg-transparent hover:text-current hover:opacity-70" />
+      <RefreshAllButton isRefreshing={isRefreshing} onRefresh={handleRefresh} className="hover:bg-transparent hover:text-current hover:opacity-70" />
+    </div>
+  );
+  const overview = summary.hasError ? (
+    <ErrorStateCard message={t("summaryError")} onRetry={handleRefresh} />
+  ) : (
+    <MonthOverview income={summary.incomeMonthTotal} expense={summary.expenseMonthTotal} balance={summary.economyMonthTotal} onBrand={isCompact} />
+  );
 
   return (
     <div className="page-shell">
       <Header />
-      <main className="container mx-auto px-4 py-8 lg:py-10">
-        <PageHeader
-          title={t("title")}
-          subtitle={t("subtitle")}
-          action={
-            <TransactionFormDialog
-              open={isDialogOpen}
-              onOpenChange={onOpenChange}
-              onPrepareNew={() => void getAllContact()}
-              onSubmit={submitTransaction}
-              contacts={contacts}
-              editingTransaction={editingTransaction}
-              defaultValues={transactionDefaults}
-              categoryOptions={TRANSACTION_CATEGORY_OPTIONS}
-            />
-          }
-        />
+      <main className="mx-auto w-full max-w-6xl md:px-8 md:py-6">
+        <h2 className="sr-only">{t("title")}</h2>
 
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <MonthNavigator label={monthLabel} onPreviousMonth={goToPreviousMonth} onNextMonth={goToNextMonth} />
-          <div className="flex items-center gap-2">
-            <HideValuesToggle className="rounded-xl border border-glass bg-card/70" />
-            <RefreshAllButton isRefreshing={isRefreshing} onRefresh={handleRefresh} />
+        {isCompact ? (
+          <header data-tour="summary-cards" className="bg-brand px-4 pb-5 pt-2 text-brand-foreground">
+            <div className="mb-3 flex items-center justify-between">
+              {monthStepper}
+              {tools}
+            </div>
+            {overview}
+          </header>
+        ) : (
+          <>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              {monthStepper}
+              <div className="flex items-center gap-2">
+                {tools}
+                <TransactionFormDialog
+                  open={isDialogOpen}
+                  onOpenChange={onOpenChange}
+                  onPrepareNew={() => void getAllContact()}
+                  onSubmit={submitTransaction}
+                  contacts={contacts}
+                  editingTransaction={editingTransaction}
+                  defaultValues={transactionDefaults}
+                  categoryOptions={TRANSACTION_CATEGORY_OPTIONS}
+                />
+              </div>
+            </div>
+            <div data-tour="summary-cards" className="mb-4 grid items-center gap-6 rounded-lg border border-border bg-card p-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+              {overview}
+              {pace ? <SpendingPaceCard pace={pace} previousMonth={previous.month} /> : null}
+            </div>
+          </>
+        )}
+
+        {isCompact && pace ? (
+          <div className="bg-card px-4 py-4">
+            <SpendingPaceCard pace={pace} previousMonth={previous.month} />
           </div>
-        </div>
-
-        {overBudgetCount > 0 ? (
-          <Alert variant="destructive" className="mb-6 rounded-2xl">
-            <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>{t("budgetAlertTitle")}</AlertTitle>
-            <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-              <span>{t("budgetAlert", { count: overBudgetCount })}</span>
-              <Link to="/budgets" className="font-medium underline underline-offset-4">
-                {t("viewBudgets")}
-              </Link>
-            </AlertDescription>
-          </Alert>
         ) : null}
 
-        {hasSummaryError ? <ErrorStateCard message={t("summaryError")} onRetry={handleRefresh} className="mb-8" /> : null}
+        {overBudgetCount > 0 ? (
+          <div role="alert" className="flex items-center gap-2 border-t-8 border-background bg-card px-4 text-sm text-destructive md:mb-4 md:rounded-lg md:border md:border-border">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span className="sr-only">{t("budgetAlertTitle")}</span>
+            <Link to="/budgets" className="flex min-h-11 flex-1 flex-wrap items-center justify-between gap-x-3">
+              <span>{t("budgetAlert", { count: overBudgetCount })}</span>
+              <span className="font-medium underline underline-offset-4">{t("viewBudgets")}</span>
+            </Link>
+          </div>
+        ) : null}
 
-        <div data-tour="summary-cards" className={hasSummaryError ? "hidden" : "grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-8"}>
-          <Card className="rounded-2xl reveal-up stagger-1 overflow-hidden border-success/20 bg-gradient-to-br from-success/5 to-success/10">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{t("income")}</CardTitle>
-              <div className="w-8 h-8 rounded-full bg-success/15 flex items-center justify-center">
-                <TrendingUp className="w-4 h-4 text-success" />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl lg:text-4xl font-bold text-success tabular-nums">{formatBRLMasked(incomeMonthTotal, isHidden)}</div>
-              <p className="text-xs text-muted-foreground mt-1 capitalize">{monthLabel}</p>
-            </CardContent>
-          </Card>
+        <div className="grid items-start md:grid-cols-2 md:gap-4">
+          <HomeSection title={t("toPay")} aside={spending.pending.length > 0 ? formatBRLMasked(pendingTotal, isHidden) : null}>
+            {spending.isLoading ? <LoadingStateCard className="h-32" lines={3} /> : <DueList transactions={spending.pending} today={today} />}
+          </HomeSection>
 
-          <Card className="rounded-2xl reveal-up stagger-2 overflow-hidden border-destructive/20 bg-gradient-to-br from-destructive/5 to-destructive/10">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{t("expenses")}</CardTitle>
-              <div className="w-8 h-8 rounded-full bg-destructive/15 flex items-center justify-center">
-                <TrendingDown className="w-4 h-4 text-destructive" />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl lg:text-4xl font-bold text-destructive tabular-nums">{formatBRLMasked(expenseMonthTotal, isHidden)}</div>
-              <p className="text-xs text-muted-foreground mt-1 capitalize">{monthLabel}</p>
-            </CardContent>
-          </Card>
-
-          <Card
-            className={cn(
-              "rounded-2xl reveal-up stagger-3 overflow-hidden bg-gradient-to-br",
-              economyMonthTotal < 0 ? "border-destructive/20 from-destructive/5 to-destructive/10" : "border-primary/20 from-primary/5 to-primary/10",
-            )}
+          <HomeSection
+            tour="expense-chart"
+            title={t("whereItWent")}
+            aside={
+              <Link to="/reports" className="inline-flex min-h-11 items-center md:min-h-8">
+                {t("viewReport")}
+              </Link>
+            }
           >
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{t("savings")}</CardTitle>
-              <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
-                <DollarSign className={cn("w-4 h-4", balanceTone(economyMonthTotal))} />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className={cn("text-3xl lg:text-4xl font-bold tabular-nums", balanceTone(economyMonthTotal))}>{formatBRLMasked(economyMonthTotal, isHidden)}</div>
-              <p className="text-xs text-muted-foreground mt-1 capitalize">{monthLabel}</p>
-            </CardContent>
-          </Card>
+            {spending.isLoading ? (
+              <LoadingStateCard className="h-32" lines={3} />
+            ) : spending.error ? (
+              <ErrorStateCard message={spending.error} onRetry={handleRefresh} className="h-40" />
+            ) : (
+              <TopCategories data={spending.chartData} />
+            )}
+          </HomeSection>
         </div>
-
-        <div className="grid gap-6 md:grid-cols-2 mb-8">
-          <Card data-tour="expense-chart" className="surface-card rounded-2xl reveal-up stagger-1">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-base font-semibold">{t("expensesByCategory")}</CardTitle>
-              <Link to="/reports">
-                <Button variant="ghost" size="sm" className="text-xs text-muted-foreground h-7 px-2">
-                  {t("viewReport")}
-                </Button>
-              </Link>
-            </CardHeader>
-            <CardContent>
-              {isLoadingChart ? (
-                <LoadingStateCard className="h-40" lines={3} />
-              ) : expenseChartError ? (
-                <ErrorStateCard message={expenseChartError} onRetry={handleRefresh} className="h-40" />
-              ) : (
-                <ExpensePieChart data={chartData} totalExpense={totalExpense} compact isHidden={isHidden} />
-              )}
-            </CardContent>
-          </Card>
-
-          <Card className="surface-card rounded-2xl reveal-up stagger-2">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-base font-semibold">{t("incomeByCategory")}</CardTitle>
-              <Link to="/reports">
-                <Button variant="ghost" size="sm" className="text-xs text-muted-foreground h-7 px-2">
-                  {t("viewReport")}
-                </Button>
-              </Link>
-            </CardHeader>
-            <CardContent>
-              {isLoadingIncomeChart ? (
-                <LoadingStateCard className="h-40" lines={3} />
-              ) : incomeChartError ? (
-                <ErrorStateCard message={incomeChartError} onRetry={handleRefresh} className="h-40" />
-              ) : (
-                <ExpensePieChart data={incomeChartData} totalExpense={totalIncome} compact isHidden={isHidden} />
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
       </main>
     </div>
   );

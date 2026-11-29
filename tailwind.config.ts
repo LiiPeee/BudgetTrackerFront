@@ -16,7 +16,6 @@ export default {
     extend: {
       colors: {
         border: "hsl(var(--border))",
-        glass: "hsl(var(--glass-border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
@@ -32,6 +31,14 @@ export default {
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
+        },
+        brand: {
+          DEFAULT: "hsl(var(--brand))",
+          active: "hsl(var(--brand-active))",
+          foreground: "hsl(var(--brand-foreground))",
+          muted: "hsl(var(--brand-muted))",
+          accent: "hsl(var(--brand-accent))",
+          track: "hsl(var(--brand-track))",
         },
         success: {
           DEFAULT: "hsl(var(--success))",
@@ -53,18 +60,6 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-      },
-      backgroundImage: {
-        "gradient-hero": "var(--gradient-hero)",
-        "gradient-card": "var(--gradient-card)",
-      },
-      boxShadow: {
-        soft: "var(--shadow-soft)",
-        medium: "var(--shadow-medium)",
-        strong: "var(--shadow-strong)",
-      },
-      transitionProperty: {
-        smooth: "var(--transition-smooth)",
       },
       borderRadius: {
         lg: "var(--radius)",
