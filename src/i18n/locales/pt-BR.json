@@ -44,7 +44,9 @@
     "lockedTitle": "App bloqueado",
     "unlock": "Desbloquear",
     "usePassword": "Entrar com a senha",
-    "unlockReason": "Desbloquear o Controle Financeiro"
+    "unlockReason": "Desbloquear o Controle Financeiro",
+    "screenErrorTitle": "Não foi possível abrir esta tela",
+    "screenErrorDescription": "Verifique sua conexão e tente de novo."
   },
   "auth": {
     "welcome": "Bem-vindo",
