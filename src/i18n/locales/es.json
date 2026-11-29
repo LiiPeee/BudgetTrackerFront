@@ -44,7 +44,9 @@
     "lockedTitle": "App bloqueada",
     "unlock": "Desbloquear",
     "usePassword": "Entrar con la contraseña",
-    "unlockReason": "Desbloquear la app"
+    "unlockReason": "Desbloquear la app",
+    "screenErrorTitle": "No se pudo abrir esta pantalla",
+    "screenErrorDescription": "Revisa tu conexión e inténtalo de nuevo."
   },
   "auth": {
     "welcome": "Bienvenido",

@@ -23,4 +23,17 @@ test.describe("sem conexão", () => {
     await expect(banner).toBeHidden();
     await expect(row).toBeVisible();
   });
+
+  test("abrir sem rede uma tela ainda não baixada explica em vez de ficar em branco", async ({ page, context, signedIn }) => {
+    void signedIn;
+    await page.waitForLoadState("networkidle");
+
+    await context.setOffline(true);
+    await goTo(page, "Orçamentos");
+    await expect(page.getByRole("alert").filter({ hasText: "Não foi possível abrir esta tela" })).toBeVisible();
+
+    await context.setOffline(false);
+    await page.getByRole("button", { name: "Tentar novamente" }).click();
+    await expect(page.getByRole("button", { name: "Próximo mês" })).toBeVisible();
+  });
 });
