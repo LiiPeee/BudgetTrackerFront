@@ -111,7 +111,13 @@ export async function launch(device: AndroidDevice): Promise<Page> {
   return page;
 }
 
+/**
+ * Fecha o app como o sistema faria: a pessoa sai para a tela inicial e depois o processo morre.
+ * A espera é a da própria WebView, que grava o localStorage no disco alguns segundos depois.
+ */
 export async function closeApp(device: AndroidDevice): Promise<void> {
+  shell("input keyevent KEYCODE_HOME");
+  await new Promise((resolve) => setTimeout(resolve, 8_000));
   shell(`am force-stop ${APP}`);
   await expect.poll(() => device.webViews().filter((view) => view.pkg() === APP).length).toBe(0);
 }
