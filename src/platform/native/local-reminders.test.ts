@@ -23,7 +23,7 @@ describe("lembretes locais", () => {
 
     expect(LocalNotifications.cancel).toHaveBeenCalledWith({ notifications: [{ id: 1 }] });
     expect(LocalNotifications.schedule).toHaveBeenCalledWith({
-      notifications: [{ id: 7, title: "Vence amanhã", body: "Aluguel", schedule: { at, allowWhileIdle: true } }],
+      notifications: [{ id: 7, title: "Vence amanhã", body: "Aluguel", schedule: { at, allowWhileIdle: true }, isExactNotification: false }],
     });
   });
 
