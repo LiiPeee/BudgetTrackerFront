@@ -44,48 +44,6 @@ function appWindow(): string {
   return windows.find((window) => window.split("\n")[0].includes(`${APP}/`)) ?? "";
 }
 
-// TEMPORÁRIO: mede o que acontece ao tocar numa lista logo depois de digitar.
-test.only("sonda lista depois de digitar", async () => {
-  const page = await launch(device);
-  await open(page, "/transactions-list");
-  await tapToShow(page, page.getByRole("button", { name: "Nova Transação" }), dialog(page, "Nova Transação"));
-  const form = dialog(page, "Nova Transação");
-  const paid = form.getByLabel("Pago", { exact: true });
-  const keyboard = () => shell("dumpsys input_method").includes("mInputShown=true");
-  await page.evaluate(() => {
-    const log: string[] = [];
-    (window as unknown as { probe: string[] }).probe = log;
-    const now = () => Math.round(performance.now());
-    window.addEventListener("resize", () => log.push(`${now()} resize ${window.innerHeight}`));
-    for (const type of ["pointerdown", "pointerup", "click"]) {
-      document.addEventListener(type, (e) => log.push(`${now()} ${type} ${(e as PointerEvent).pointerType ?? ""}`), true);
-    }
-    new MutationObserver(() => {
-      const open = Boolean(document.querySelector('[role="listbox"]'));
-      if (open !== log.at(-1)?.endsWith("listbox open")) log.push(`${now()} listbox ${open ? "open" : "closed"}`);
-    }).observe(document.body, { childList: true, subtree: true });
-  });
-
-  for (const [label, typeFirst] of [["sem teclado", false], ["depois de digitar", true], ["segundo toque", false]] as const) {
-    if (typeFirst) {
-      await form.getByLabel("Nome da Transação", { exact: true }).click();
-      await form.getByLabel("Nome da Transação", { exact: true }).fill("x");
-      await page.waitForTimeout(1500);
-    }
-    const before = keyboard();
-    await paid.click();
-    await page.waitForTimeout(2000);
-    const open = await page.getByRole("listbox").isVisible();
-    const log = await page.evaluate(() => (window as unknown as { probe: string[] }).probe.splice(0));
-    console.log(`SONDA ${label}: teclado=${before} aberta=${open} ${log.join(" | ")}`);
-    if (open) {
-      await page.keyboard.press("Escape");
-      await page.waitForTimeout(500);
-      await page.evaluate(() => (window as unknown as { probe: string[] }).probe.splice(0));
-    }
-  }
-});
-
 const row = (page: Page, text: string) => dataRows(page.getByRole("table")).filter({ hasText: text });
 
 test("E06 lança, marca como pago, edita e exclui uma transação", async () => {
@@ -110,6 +68,25 @@ test("E06 lança, marca como pago, edita e exclui uma transação", async () => 
   await created.getByRole("button", { name: "Excluir transação" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Excluir" }).click();
   await expect(created).toHaveCount(0);
+});
+
+test("lista abre no primeiro toque, mesmo com o teclado aberto", async () => {
+  const page = await launch(device);
+  await open(page, "/transactions-list");
+  const form = dialog(page, "Nova Transação");
+  await tapToShow(page, page.getByRole("button", { name: "Nova Transação" }), form);
+  const name = form.getByLabel("Nome da Transação", { exact: true });
+  await name.click();
+  await name.fill("x");
+  await expect.poll(() => shell("dumpsys input_method")).toContain("mInputShown=true");
+
+  await form.getByLabel("Pago", { exact: true }).click();
+  // O teclado leva um instante para fechar; a lista tem que continuar aberta depois disso.
+  await expect.poll(() => shell("dumpsys input_method")).toContain("mInputShown=false");
+  await page.waitForTimeout(1_000);
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await page.getByRole("option", { name: "Sim", exact: true }).click();
+  await expect(form.getByLabel("Pago", { exact: true })).toHaveText("Sim");
 });
 
 test("teclado: o campo em que se digita continua visível", async () => {
