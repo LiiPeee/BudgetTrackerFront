@@ -70,7 +70,7 @@ const Reports = () => {
                 <div className="flex flex-col gap-1.5">
                   <span className="text-sm font-medium text-foreground">{t("month")}</span>
                   <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-                    <SelectTrigger className="w-40">
+                    <SelectTrigger aria-label={t("month")} className="w-40">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -86,7 +86,7 @@ const Reports = () => {
                 <div className="flex flex-col gap-1.5">
                   <span className="text-sm font-medium text-foreground">{t("year")}</span>
                   <Select value={selectedYear} onValueChange={setSelectedYear}>
-                    <SelectTrigger className="w-28">
+                    <SelectTrigger aria-label={t("year")} className="w-28">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

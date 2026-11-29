@@ -93,7 +93,7 @@ const CdbHistory = () => {
               <div className="space-y-1.5 pt-2 border-t border-border/50">
                 <label htmlFor="cdiRate" className="text-sm font-medium">{t("currentCdiRateLabel")}</label>
                 <div className="relative">
-                  <Input id="cdiRate" className="pr-16" value={cdiAnnualRate} onChange={(e) => setCdiAnnualRate(e.target.value)} />
+                  <Input id="cdiRate" inputMode="decimal" className="pr-16" value={cdiAnnualRate} onChange={(e) => setCdiAnnualRate(e.target.value)} />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm pointer-events-none">% a.a.</span>
                 </div>
                 <p className="text-xs text-muted-foreground">{t("currentCdiRateHint")}</p>

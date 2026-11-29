@@ -86,7 +86,7 @@ export default function Auth() {
             <TabsContent value="login" className="space-y-4 mt-4">
               <Form {...loginForm}>
                 <form onSubmit={loginForm.handleSubmit(handleSignIn)} className="space-y-4">
-                  <FormTextField control={loginForm.control} name="email" label={t("email")} type="email" placeholder={t("emailPlaceholder")} />
+                  <FormTextField control={loginForm.control} name="email" label={t("email")} type="email" autoComplete="email" placeholder={t("emailPlaceholder")} />
 
                   <PasswordField control={loginForm.control} name="password" label={t("password")} placeholder={t("passwordPlaceholder")} />
 
@@ -106,9 +106,9 @@ export default function Auth() {
             <TabsContent value="signup" className="space-y-4 mt-4">
               <Form {...signupForm}>
                 <form onSubmit={signupForm.handleSubmit(handleSignUp)} className="space-y-4">
-                  <FormTextField control={signupForm.control} name="firstName" label={t("firstName")} placeholder={t("firstNamePlaceholder")} />
-                  <FormTextField control={signupForm.control} name="lastName" label={t("lastName")} placeholder={t("lastNamePlaceholder")} />
-                  <FormTextField control={signupForm.control} name="email" label={t("email")} type="email" placeholder={t("emailPlaceholder")} />
+                  <FormTextField control={signupForm.control} name="firstName" autoComplete="given-name" label={t("firstName")} placeholder={t("firstNamePlaceholder")} />
+                  <FormTextField control={signupForm.control} name="lastName" autoComplete="family-name" label={t("lastName")} placeholder={t("lastNamePlaceholder")} />
+                  <FormTextField control={signupForm.control} name="email" label={t("email")} type="email" autoComplete="email" placeholder={t("emailPlaceholder")} />
 
                   <PasswordField control={signupForm.control} name="password" label={t("password")} placeholder={t("signupPasswordPlaceholder")}>
                     <PasswordStrengthIndicator password={signupPassword} />
