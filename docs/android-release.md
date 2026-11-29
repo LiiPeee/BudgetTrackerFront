@@ -1,0 +1,66 @@
+# Publicar o app Android
+
+## 1. Antes do primeiro envio: nome e identificador
+
+O identificador (`app.budgettracker.mobile`, provisório) **não pode mudar** depois do primeiro envio
+à Play Store. Para trocar, altere nos quatro lugares:
+
+| Arquivo | O quê |
+|---|---|
+| `capacitor.config.ts` | `appId` e `appName` |
+| `android/app/build.gradle` | `namespace` e `applicationId` |
+| `android/app/src/main/res/values/strings.xml` | `app_name`, `title_activity_main`, `package_name`, `custom_url_scheme` |
+| `android/app/src/main/java/...` | pasta e `package` de `MainActivity.java` |
+
+O teste do emulador (`e2e/android/app.android.ts`) também tem o identificador na constante `APP`.
+
+## 2. Criar a chave de assinatura
+
+Uma vez só. Guarde o arquivo e as senhas em um gerenciador de senhas: sem eles não há como
+atualizar o app. **Nunca** coloque o arquivo no repositório.
+
+```powershell
+keytool -genkeypair -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+## 3. Cadastrar a chave no GitHub
+
+Em Settings > Secrets and variables > Actions do repositório do front, ou pelo `gh`. O primeiro
+comando copia o arquivo em base64 para a área de transferência:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("upload-keystore.jks")) | Set-Clipboard
+```
+
+| Segredo | Valor |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | o texto copiado |
+| `ANDROID_KEYSTORE_PASSWORD` | senha do arquivo |
+| `ANDROID_KEY_ALIAS` | `upload` |
+| `ANDROID_KEY_PASSWORD` | senha da chave |
+
+## 4. Login com Google
+
+No Google Cloud Console, no mesmo projeto do client ID da web:
+
+1. Crie um client ID do tipo **Android** com o identificador do app e a impressão SHA-1 da chave:
+
+```powershell
+keytool -list -v -keystore upload-keystore.jks -alias upload
+```
+
+2. Depois do primeiro envio, a Play Store assina o app com a chave **dela**. Crie um segundo client
+   ID Android com a SHA-1 que aparece em Play Console > Configuração > Assinatura de apps.
+3. No GitHub, crie a **variável** `MOBILE_GOOGLE_CLIENT_ID` com o client ID **da Web** (não o do
+   Android). É o mesmo que a API já usa; o botão aparece no app a partir daí.
+
+Para o botão funcionar também no APK de depuração, crie outro client ID Android com a SHA-1 da
+chave de depuração.
+
+## 5. Gerar o pacote
+
+Actions > **Android release** > Run workflow, informando a versão (ex.: `1.0.0`). O artefato traz o
+`.aab` (para a Play Store) e um `.apk` assinado (para instalar direto no aparelho).
+
+Se uma versão antiga precisar ser bloqueada, defina `App__MinimumVersion` na API: quem estiver abaixo
+verá a tela "Atualize o app".
