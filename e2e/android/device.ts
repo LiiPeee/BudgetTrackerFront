@@ -54,6 +54,19 @@ export function screenPixel(x: number, y: number): [number, number, number] {
   return [previous[x * channels], previous[x * channels + 1], previous[x * channels + 2]];
 }
 
+/** Altura somada das barras de status e de navegação, em pixels de CSS. */
+export function systemBarsHeight(): number {
+  const dump = shell("dumpsys window displays");
+  const bars = new Map<string, number>();
+  for (const [, type, left, top, right, bottom] of dump.matchAll(/type=(statusBars|navigationBars) frame=\[(\d+),(\d+)\]\[(\d+),(\d+)\]/g)) {
+    // A barra é uma faixa horizontal: a altura é a menor medida do retângulo.
+    bars.set(type, Math.min(Number(bottom) - Number(top), Number(right) - Number(left)));
+  }
+  expect(bars.size, `barras não encontradas em: ${dump.slice(0, 1500)}`).toBe(2);
+  const density = Number(shell("wm density").match(/(\d+)\s*$/)![1]) / 160;
+  return [...bars.values()].reduce((sum, height) => sum + height, 0) / density;
+}
+
 /** Espera a transição de entrada da tela terminar. */
 export const settled = (page: Page) =>
   page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));

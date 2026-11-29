@@ -1,6 +1,7 @@
 import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { setPlatformAdapters } from "@/platform";
+import { markAsInstalledApp } from "@/platform/native/app-chrome";
 import { listenForAppLinks } from "@/platform/native/app-links";
 import { handleBackButton } from "@/platform/native/back-button";
 import { keepListsOpenWhenKeyboardCloses } from "@/platform/native/keyboard-resize";
@@ -29,6 +30,7 @@ export function registerNativeAdapters(): void {
     reminders: new LocalReminders(),
   });
 
+  markAsInstalledApp();
   syncSystemBarsWithTheme();
   keepListsOpenWhenKeyboardCloses();
   listenForAppLinks(import.meta.env.VITE_APP_LINK_HOST as string | undefined);

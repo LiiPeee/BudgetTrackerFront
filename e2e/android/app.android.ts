@@ -2,7 +2,7 @@
 // botão voltar, modo avião, menu de compartilhamento) vai por adb.
 import { type AndroidDevice, expect, test } from "@playwright/test";
 import { type Account, AccountApi, accountIdFromToken, createVerifiedAccount, signInByApi } from "../support/api";
-import { adb, APP, capture, closeApp, connect, keepEvidence, launch, preparePreferences, screenshot, setSwitch, shell } from "./device";
+import { adb, APP, capture, closeApp, connect, keepEvidence, launch, preparePreferences, screenshot, setSwitch, shell, systemBarsHeight } from "./device";
 
 let device: AndroidDevice;
 let account: Account;
@@ -43,21 +43,37 @@ test("abre, entra e respeita a barra de status", async () => {
   await expect(page.getByLabel("Email")).toBeVisible();
   await screenshot(page, "1-login");
 
+  // Tocar e segurar não pode abrir "Copiar / Selecionar tudo", como em um site; nos campos, pode.
+  const selectable = (selector: string) => page.evaluate((query) => getComputedStyle(document.querySelector(query)!).userSelect, selector);
+  expect(await selectable("button")).toBe("none");
+  expect(await selectable("input")).toBe("text");
   await page.getByLabel("Email").fill(account.email);
   await page.getByLabel("Senha", { exact: true }).fill(account.password);
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   await screenshot(page, "2-dashboard");
 
-  // Nada pode ficar embaixo do relógio. O Capacitor resolve de um de dois jeitos, conforme a versão
-  // da WebView: encolhe a WebView ou informa as medidas ao CSS.
-  const layout = await page.evaluate(() => ({
-    cssInset: Number.parseFloat(getComputedStyle(document.body).paddingTop),
-    shrunkBy: window.screen.height - window.innerHeight,
-    headerTop: document.querySelector("header")!.getBoundingClientRect().top,
-  }));
-  expect(layout.cssInset + layout.shrunkBy, JSON.stringify(layout)).toBeGreaterThan(0);
-  expect(layout.headerTop).toBeGreaterThanOrEqual(layout.cssInset - 1);
+  // Nada pode ficar embaixo do relógio, e o espaço das barras é reservado uma vez só: ou a WebView
+  // encolhe, ou o CSS afasta o conteúdo. As duas coisas juntas deixam faixas vazias.
+  const layout = await page.evaluate(() => {
+    const style = getComputedStyle(document.body);
+    return {
+      cssInsets: Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom) - bottomNavSpace(),
+      shrunkBy: window.screen.height - window.innerHeight,
+      headerTop: document.querySelector("header")!.getBoundingClientRect().top,
+      screen: window.screen.height,
+    };
+    // O rodapé do body também guarda o lugar da navegação inferior do app, que não é barra do sistema.
+    function bottomNavSpace() {
+      return document.querySelector(".bottom-nav") ? 56 : 0;
+    }
+  });
+  const bars = systemBarsHeight();
+  const reserved = layout.cssInsets + layout.shrunkBy;
+  const detail = JSON.stringify({ ...layout, bars, reserved });
+  console.log("barras", detail);
+  expect(reserved, detail).toBeGreaterThanOrEqual(bars - 4);
+  expect(reserved, detail).toBeLessThanOrEqual(bars + 8);
 });
 
 test("E21 fechar e reabrir o app continua conectado", async () => {

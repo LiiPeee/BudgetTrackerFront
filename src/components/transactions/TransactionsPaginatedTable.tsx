@@ -11,6 +11,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { getCategoryLabel } from "@/helper/category";
 import { formatDateOnly } from "@/helper/date";
 import { TRANSACTION_TYPE, type TransactionResponse } from "@/helper/transaction";
 import { formatBRL, RECURRENCE_LABEL_KEY } from "@/helper/utils";
@@ -88,7 +89,7 @@ export function TransactionsPaginatedTable({
                       {formatDateOnly(transaction.competenceDate ?? transaction.createdDate) || "-"}
                     </TableCell>
                     <TableCell role="cell" data-label={t("colName")} className="break-words md:truncate block md:table-cell before:block before:text-xs before:text-muted-foreground before:content-[attr(data-label)] md:before:content-none">{transaction.name ?? "-"}</TableCell>
-                    <TableCell role="cell" data-label={t("colCategory")} className="break-words md:truncate block md:table-cell before:block before:text-xs before:text-muted-foreground before:content-[attr(data-label)] md:before:content-none">{transaction.category?.name ?? "-"}</TableCell>
+                    <TableCell role="cell" data-label={t("colCategory")} className="break-words md:truncate block md:table-cell before:block before:text-xs before:text-muted-foreground before:content-[attr(data-label)] md:before:content-none">{getCategoryLabel(transaction.category?.name)}</TableCell>
                     <TableCell role="cell" data-label={t("colType")} className="break-words md:truncate block md:table-cell before:block before:text-xs before:text-muted-foreground before:content-[attr(data-label)] md:before:content-none">
                       {transaction.typeTransaction === TRANSACTION_TYPE.EXPENSE
                         ? t("typeExpense")

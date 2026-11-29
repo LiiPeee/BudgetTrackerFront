@@ -284,3 +284,15 @@ body::before {
     padding-bottom: calc(3.5rem + var(--safe-bottom));
   }
 }
+
+/* No app instalado, tocar e segurar não seleciona textos da interface; nos campos, continua normal. */
+.native-app body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.native-app :is(input, textarea, [contenteditable="true"]) {
+  -webkit-user-select: text;
+  user-select: text;
+}

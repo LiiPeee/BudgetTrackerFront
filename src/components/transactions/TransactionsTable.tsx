@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { getCategoryLabel } from "@/helper/category";
 import { formatDateOnly } from "@/helper/date";
 import type { TransactionResponse } from "@/helper/transaction";
 import { formatBRL, RECURRENCE_LABEL_KEY } from "@/helper/utils";
@@ -38,7 +39,7 @@ export function TransactionsTable({ transactions, onEdit, onDelete }: Transactio
               {formatDateOnly(transaction.competenceDate ?? transaction.createdDate) || "-"}
             </TableCell>
             <TableCell className="truncate">{transaction.description}</TableCell>
-            <TableCell className="truncate">{transaction.category?.name ?? "-"}</TableCell>
+            <TableCell className="truncate">{getCategoryLabel(transaction.category?.name)}</TableCell>
             <TableCell className="truncate">
               {transaction.typeTransaction === 1 ? t("typeExpense") : transaction.typeTransaction === 2 ? t("typeIncome") : "-"}
             </TableCell>
