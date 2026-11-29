@@ -1,5 +1,7 @@
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { createRoot } from "react-dom/client";
+import { queryClient } from "@/lib/query-client";
+import { startReminderSync } from "@/lib/reminder-sync";
 import { loadSession } from "@/lib/token-store";
 import { registerNativeAdapters } from "@/platform/native/register";
 import App from "./App.tsx";
@@ -19,6 +21,7 @@ const googleClientId = import.meta.env.VITE_CLIENT_ID as string | undefined;
 const app = <App />;
 
 registerNativeAdapters();
+startReminderSync(queryClient);
 
 // A sessão guardada precisa estar lida antes da primeira tela decidir se há login.
 void loadSession().finally(() => {
