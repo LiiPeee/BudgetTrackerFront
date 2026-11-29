@@ -2,6 +2,7 @@
 import { _android, type AndroidDevice, expect, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { inflateSync } from "node:zlib";
 import type { Account } from "../support/api";
 import { API_PORT } from "../support/env";
 
@@ -16,6 +17,41 @@ export const shell = (command: string) => adb("shell", command).toString();
 export function capture(name: string) {
   mkdirSync(SCREENSHOTS, { recursive: true });
   writeFileSync(`${SCREENSHOTS}/${name}.png`, adb("exec-out", "screencap", "-p"));
+}
+
+/** Cor de um ponto da tela do aparelho (o PNG do screencap: 8 bits, sem entrelaçamento). */
+export function screenPixel(x: number, y: number): [number, number, number] {
+  const png = adb("exec-out", "screencap", "-p");
+  const width = png.readUInt32BE(16);
+  const channels = png[25] === 6 ? 4 : 3;
+  const data: Buffer[] = [];
+  for (let at = 8; at < png.length; at += png.readUInt32BE(at) + 12) {
+    if (png.toString("ascii", at + 4, at + 8) === "IDAT") data.push(png.subarray(at + 8, at + 8 + png.readUInt32BE(at)));
+  }
+  const raw = inflateSync(Buffer.concat(data));
+
+  // Cada linha vem filtrada em relação à anterior: é preciso refazer até a linha pedida.
+  const stride = width * channels;
+  let previous = Buffer.alloc(stride);
+  for (let row = 0; row <= y; row++) {
+    const start = row * (stride + 1);
+    const filter = raw[start];
+    const line = Buffer.from(raw.subarray(start + 1, start + 1 + stride));
+    for (let i = 0; i < stride; i++) {
+      const left = i >= channels ? line[i - channels] : 0;
+      const up = previous[i];
+      const upLeft = i >= channels ? previous[i - channels] : 0;
+      const paeth = () => {
+        const p = left + up - upLeft;
+        const [a, b, c] = [Math.abs(p - left), Math.abs(p - up), Math.abs(p - upLeft)];
+        return a <= b && a <= c ? left : b <= c ? up : upLeft;
+      };
+      const base = [0, left, up, Math.floor((left + up) / 2)][filter] ?? paeth();
+      line[i] = (line[i] + base) & 255;
+    }
+    previous = line;
+  }
+  return [previous[x * channels], previous[x * channels + 1], previous[x * channels + 2]];
 }
 
 /** Espera a transição de entrada da tela terminar. */
@@ -75,7 +111,13 @@ export async function launch(device: AndroidDevice): Promise<Page> {
   return page;
 }
 
+/**
+ * Fecha o app como o sistema faria: a pessoa sai para a tela inicial e depois o processo morre.
+ * A espera é a da própria WebView, que grava o localStorage no disco alguns segundos depois.
+ */
 export async function closeApp(device: AndroidDevice): Promise<void> {
+  shell("input keyevent KEYCODE_HOME");
+  await new Promise((resolve) => setTimeout(resolve, 8_000));
   shell(`am force-stop ${APP}`);
   await expect.poll(() => device.webViews().filter((view) => view.pkg() === APP).length).toBe(0);
 }
