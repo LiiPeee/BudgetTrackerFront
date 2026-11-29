@@ -44,7 +44,9 @@
     "lockedTitle": "App locked",
     "unlock": "Unlock",
     "usePassword": "Sign in with password",
-    "unlockReason": "Unlock the app"
+    "unlockReason": "Unlock the app",
+    "screenErrorTitle": "Could not open this screen",
+    "screenErrorDescription": "Check your connection and try again."
   },
   "auth": {
     "welcome": "Welcome",
