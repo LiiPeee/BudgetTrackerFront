@@ -10,7 +10,7 @@ O identificador (`app.budgettracker.mobile`, provisório) **não pode mudar** de
 | `capacitor.config.ts` | `appId` e `appName` |
 | `android/app/build.gradle` | `namespace` e `applicationId` |
 | `android/app/src/main/res/values/strings.xml` | `app_name`, `title_activity_main`, `package_name`, `custom_url_scheme` |
-| `android/app/src/main/java/...` | pasta e `package` de `MainActivity.java` |
+| `android/app/src/main/java/...` | pasta e `package` de `MainActivity.java` e `WindowBackgroundPlugin.java` |
 
 O teste do emulador (`e2e/android/app.android.ts`) também tem o identificador na constante `APP`.
 
