@@ -17,8 +17,7 @@ export function RemindersCard() {
 
   const change = async (next: boolean) => {
     setDenied(false);
-    // A agenda pode falhar sem rede; a escolha fica guardada e a próxima sincronização agenda.
-    const accepted = await setRemindersEnabled(next).catch(() => true);
+    const accepted = await setRemindersEnabled(next).catch(() => false);
     if (accepted) setEnabled(next);
     else setDenied(true);
   };
