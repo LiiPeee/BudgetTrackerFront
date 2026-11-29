@@ -23,6 +23,9 @@ export class LocalReminders implements Reminders {
         title,
         body,
         schedule: { at, allowWhileIdle: true },
+        // Alarme exato exigiria outra permissão: o plugin abriria as configurações do sistema a
+        // cada sincronização. Alguns minutos de diferença não importam num aviso de véspera.
+        isExactNotification: false,
       })),
     });
   }
