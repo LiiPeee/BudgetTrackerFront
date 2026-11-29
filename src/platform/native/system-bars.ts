@@ -1,14 +1,21 @@
-import { SystemBars, SystemBarsStyle } from "@capacitor/core";
+import { registerPlugin, SystemBars, SystemBarsStyle } from "@capacitor/core";
+
+// Plugin próprio (android/.../WindowBackgroundPlugin.java).
+const WindowBackground = registerPlugin<{ set(options: { color: string }): Promise<void> }>("WindowBackground");
+
+// A cor do cabeçalho em cada tema (--card em index.css).
+const BAR_COLOR = { light: "#FFFFFF", dark: "#141F38" };
 
 /**
- * Os ícones da barra de status acompanham o tema do app, que pode ser diferente do tema do
- * aparelho (senão ficam brancos sobre fundo claro).
+ * As barras do sistema acompanham o tema do app, que pode ser diferente do tema do aparelho: os
+ * ícones (senão ficam brancos sobre fundo claro) e o fundo atrás deles.
  */
 export function syncSystemBarsWithTheme(root: HTMLElement = document.documentElement): MutationObserver {
   const apply = () => {
+    const dark = root.classList.contains("dark");
     // Style.Dark = conteúdo claro, para fundo escuro.
-    const style = root.classList.contains("dark") ? SystemBarsStyle.Dark : SystemBarsStyle.Light;
-    void SystemBars.setStyle({ style });
+    void SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light });
+    void WindowBackground.set({ color: dark ? BAR_COLOR.dark : BAR_COLOR.light }).catch(() => undefined);
   };
 
   apply();

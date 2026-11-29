@@ -1,8 +1,8 @@
 // As funções do dia a dia, no app de verdade: lançar, editar, contatos, preferências, contas.
 import { type AndroidDevice, expect, type Page, test } from "@playwright/test";
-import { type Account, AccountApi, accountIdFromToken, createVerifiedAccount, signInByApi, waitForEmail } from "../support/api";
+import { type Account, AccountApi, accountIdFromToken, createVerifiedAccount, newAccount, signInByApi, signUpByApi, waitForEmail } from "../support/api";
 import { choose, dataRows, dialog, fillTransactionForm } from "../support/ui";
-import { APP, closeApp, connect, keepEvidence, launch, open, preparePreferences, screenshot, shell, signIn, tapToShow } from "./device";
+import { APP, closeApp, connect, keepEvidence, launch, open, preparePreferences, screenPixel, screenshot, settled, shell, signIn, tapToShow } from "./device";
 
 let device: AndroidDevice;
 let first: Account;
@@ -162,7 +162,11 @@ test("E13 tema e valores escondidos continuam depois de fechar o app; escondidos
   await tapToShow(page, page.getByRole("button", { name: "Exibir valores" }), page.getByRole("button", { name: "Ocultar valores" }));
   await expect.poll(appWindow).not.toMatch(/\bSECURE\b/);
   await screenshot(page, "9-tema-escuro");
+  // O fundo atrás do relógio acompanha o tema (no meio da barra, longe dos ícones).
+  const brightness = () => screenPixel(540, 40).reduce((sum, value) => sum + value, 0) / 3;
+  await expect.poll(brightness).toBeLessThan(90);
   await page.getByRole("button", { name: "Ativar tema claro" }).click();
+  await expect.poll(brightness).toBeGreaterThan(200);
 });
 
 test("E04 sair de uma conta e entrar em outra não mostra os dados da primeira", async () => {
@@ -195,6 +199,23 @@ test("E16 exclui a conta com o código do e-mail e não entra mais", async ({ re
   await page.getByLabel("Senha", { exact: true }).fill(second.password);
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByText("Email ou senha incorretos.", { exact: true })).toBeVisible();
+});
+
+test("E20 o link do e-mail abre a confirmação dentro do app", async ({ request }) => {
+  const account = newAccount("link");
+  await signUpByApi(request, account);
+  const email = await waitForEmail(request, account.email);
+  const page = await launch(device);
+
+  // O mesmo caminho que a API manda por e-mail, no site configurado para o app de teste.
+  const link = `https://app.example.test/verify-email/${email.verifyId}`;
+  shell(`am start -W -a android.intent.action.VIEW -d "${link}" -n ${APP}/.MainActivity`);
+  await expect(page).toHaveURL(/\/verify-email\//);
+
+  const code = page.getByLabel("Código de verificação");
+  await settled(page);
+  await code.fill(email.code!);
+  await tapToShow(page, page.getByRole("button", { name: "Verificar código" }), page.getByText("Email verificado!", { exact: true }));
 });
 
 test("E17 versão abaixo da mínima pede atualização", async () => {

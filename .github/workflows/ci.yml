@@ -80,6 +80,7 @@ jobs:
       VITE_API_URL: ${{ vars.MOBILE_API_URL || 'https://budgettracker-kso8.onrender.com/api' }}
       # O botão do Google da web não funciona dentro do app; o login nativo vem depois.
       VITE_CLIENT_ID: ""
+      VITE_APP_LINK_HOST: ${{ vars.MOBILE_APP_LINK_HOST || 'expense-tracker-v2-front.vercel.app' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -144,8 +145,11 @@ jobs:
         env:
           VITE_API_URL: http://localhost:5080/api
           VITE_CLIENT_ID: ""
+          VITE_APP_LINK_HOST: app.example.test
       - name: Build debug APK
         working-directory: android
+        env:
+          VITE_APP_LINK_HOST: app.example.test
         run: bash ./gradlew assembleDebug --no-daemon
       - name: Enable KVM
         run: |
