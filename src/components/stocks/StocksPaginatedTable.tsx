@@ -44,7 +44,7 @@ export function StocksPaginatedTable({
   const { t } = useTranslation("stocks");
 
   return (
-    <Card className="surface-card rounded-2xl reveal-up stagger-2">
+    <Card className="surface-card rounded-lg">
       <CardHeader>
         <CardTitle>
           {t("tableTitle")} ({totalRecords})
@@ -82,7 +82,7 @@ export function StocksPaginatedTable({
                 stocks.map((stock, index) => {
                   const positive = isPositive(stock.percentage);
                   return (
-                    <TableRow role="row" key={`${stock.ticker}-${index}`} className={`table-row-lift ${stackedTable.row}`}>
+                    <TableRow role="row" key={`${stock.ticker}-${index}`} className={`${stackedTable.row}`}>
                       <TableCell role="cell" data-label={t("columnTicker")} className={`${stackedTable.cell}`}>
                         <div className="flex items-center gap-2">
                           <StockAvatar ticker={stock.ticker} />
@@ -130,6 +130,7 @@ export function StocksPaginatedTable({
               <PaginationItem>
                 <PaginationPrevious
                   href="#"
+                  aria-disabled={currentPage === 1}
                   className={currentPage === 1 ? "pointer-events-none opacity-50" : undefined}
                   onClick={(e) => {
                     e.preventDefault();
@@ -156,6 +157,7 @@ export function StocksPaginatedTable({
               <PaginationItem>
                 <PaginationNext
                   href="#"
+                  aria-disabled={currentPage === totalPages}
                   className={currentPage === totalPages ? "pointer-events-none opacity-50" : undefined}
                   onClick={(e) => {
                     e.preventDefault();

@@ -13,7 +13,7 @@ export function BudgetAlertsBanner({ budgets }: { budgets: BudgetLimit[] }) {
   if (warning > 0) parts.push(t("bannerWarning", { value: warning }));
 
   return (
-    <Alert variant={over > 0 ? "destructive" : "default"} className="mb-6 rounded-2xl border-amber-400/40">
+    <Alert variant={over > 0 ? "destructive" : "default"} className="mb-6 rounded-lg border-amber-400/40">
       <AlertTriangle className="h-4 w-4" />
       <AlertTitle>{t("bannerTitle")}</AlertTitle>
       <AlertDescription>{parts.join(" · ")}.</AlertDescription>

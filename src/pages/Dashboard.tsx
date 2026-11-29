@@ -1,5 +1,7 @@
-import { ExpensePieChart } from "@/components/charts/ExpensePieChart";
+import { CategoryBars } from "@/components/dashboard/CategoryBars";
 import { MonthNavigator } from "@/components/dashboard/MonthNavigator";
+import { PendingList } from "@/components/dashboard/PendingList";
+import { MonthSummary } from "@/components/summary/MonthSummary";
 import { Header } from "@/components/layout/Header";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { HideValuesToggle } from "@/components/layout/HideValuesToggle";
@@ -12,22 +14,23 @@ import { RefreshAllButton } from "@/components/ui/RefreshAll";
 import { TRANSACTION_CATEGORY_OPTIONS } from "@/constants/transaction-categories";
 import { useHideValues } from "@/contexts/hide-values-context";
 import { summarizeBudgetAlerts } from "@/helper/budget";
-import { balanceTone, cn, formatBRLMasked } from "@/helper/utils";
 import { useBudgetAlerts } from "@/hooks/budget/use-budget-alerts";
 import { useContact } from "@/hooks/contact/use-contact";
 import { useTransaction } from "@/hooks/transaction/use-create-transaction";
 import { useExpenseByCategory } from "@/hooks/transaction/use-expense-by-category";
 import { useFinancialSummary } from "@/hooks/transaction/use-financial-summary";
+import { useIsCompact } from "@/hooks/use-is-compact";
 import { useIncomeByCategory } from "@/hooks/transaction/use-income-by-category";
 import { useMonthNavigation } from "@/hooks/use-month-navigation";
 import { useProductTour } from "@/hooks/use-product-tour";
-import { AlertTriangle, DollarSign, TrendingDown, TrendingUp } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 const Dashboard = () => {
   const { t } = useTranslation("dashboard");
   const { isHidden } = useHideValues();
+  const isCompact = useIsCompact();
   const { month, year, label: monthLabel, goToPreviousMonth, goToNextMonth } = useMonthNavigation();
 
   const {
@@ -42,14 +45,13 @@ const Dashboard = () => {
     isLoading: isLoadingChart,
     error: expenseChartError,
     chartData,
-    totalExpense,
+    pending,
     refetch: refetchExpenseChart,
   } = useExpenseByCategory(month, year);
   const {
     isLoading: isLoadingIncomeChart,
     error: incomeChartError,
     chartData: incomeChartData,
-    totalIncome,
     refetch: refetchIncomeChart,
   } = useIncomeByCategory(month, year);
 
@@ -70,34 +72,36 @@ const Dashboard = () => {
   return (
     <div className="page-shell">
       <Header />
-      <main className="container mx-auto px-4 py-8 lg:py-10">
+      <main className="mx-auto w-full max-w-6xl px-4 py-5 md:px-8 md:py-6">
         <PageHeader
           title={t("title")}
-          subtitle={t("subtitle")}
           action={
-            <TransactionFormDialog
-              open={isDialogOpen}
-              onOpenChange={onOpenChange}
-              onPrepareNew={() => void getAllContact()}
-              onSubmit={submitTransaction}
-              contacts={contacts}
-              editingTransaction={editingTransaction}
-              defaultValues={transactionDefaults}
-              categoryOptions={TRANSACTION_CATEGORY_OPTIONS}
-            />
+            // No celular, quem lança é o "+" da barra inferior.
+            isCompact ? null : (
+              <TransactionFormDialog
+                open={isDialogOpen}
+                onOpenChange={onOpenChange}
+                onPrepareNew={() => void getAllContact()}
+                onSubmit={submitTransaction}
+                contacts={contacts}
+                editingTransaction={editingTransaction}
+                defaultValues={transactionDefaults}
+                categoryOptions={TRANSACTION_CATEGORY_OPTIONS}
+              />
+            )
           }
         />
 
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="mb-4 flex items-center justify-between gap-2">
           <MonthNavigator label={monthLabel} onPreviousMonth={goToPreviousMonth} onNextMonth={goToNextMonth} />
-          <div className="flex items-center gap-2">
-            <HideValuesToggle className="rounded-xl border border-glass bg-card/70" />
+          <div className="flex items-center">
+            <HideValuesToggle />
             <RefreshAllButton isRefreshing={isRefreshing} onRefresh={handleRefresh} />
           </div>
         </div>
 
         {overBudgetCount > 0 ? (
-          <Alert variant="destructive" className="mb-6 rounded-2xl">
+          <Alert variant="destructive" className="mb-4">
             <AlertTriangle className="h-4 w-4" />
             <AlertTitle>{t("budgetAlertTitle")}</AlertTitle>
             <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
@@ -109,63 +113,33 @@ const Dashboard = () => {
           </Alert>
         ) : null}
 
-        {hasSummaryError ? <ErrorStateCard message={t("summaryError")} onRetry={handleRefresh} className="mb-8" /> : null}
+        {hasSummaryError ? (
+          <ErrorStateCard message={t("summaryError")} onRetry={handleRefresh} className="mb-5" />
+        ) : (
+          <div data-tour="summary-cards">
+            <MonthSummary
+              labels={{ balance: t("savings"), income: t("income"), expense: t("expenses") }}
+              income={incomeMonthTotal}
+              expense={expenseMonthTotal}
+              balance={economyMonthTotal}
+            />
+          </div>
+        )}
 
-        <div data-tour="summary-cards" className={hasSummaryError ? "hidden" : "grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-8"}>
-          <Card className="rounded-2xl reveal-up stagger-1 overflow-hidden border-success/20 bg-gradient-to-br from-success/5 to-success/10">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{t("income")}</CardTitle>
-              <div className="w-8 h-8 rounded-full bg-success/15 flex items-center justify-center">
-                <TrendingUp className="w-4 h-4 text-success" />
-              </div>
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <Card className="min-w-0">
+            <CardHeader>
+              <CardTitle>{t("toPay")}</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl lg:text-4xl font-bold text-success tabular-nums">{formatBRLMasked(incomeMonthTotal, isHidden)}</div>
-              <p className="text-xs text-muted-foreground mt-1 capitalize">{monthLabel}</p>
+              {isLoadingChart ? <LoadingStateCard className="h-32" lines={3} /> : <PendingList transactions={pending} isHidden={isHidden} />}
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl reveal-up stagger-2 overflow-hidden border-destructive/20 bg-gradient-to-br from-destructive/5 to-destructive/10">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{t("expenses")}</CardTitle>
-              <div className="w-8 h-8 rounded-full bg-destructive/15 flex items-center justify-center">
-                <TrendingDown className="w-4 h-4 text-destructive" />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl lg:text-4xl font-bold text-destructive tabular-nums">{formatBRLMasked(expenseMonthTotal, isHidden)}</div>
-              <p className="text-xs text-muted-foreground mt-1 capitalize">{monthLabel}</p>
-            </CardContent>
-          </Card>
-
-          <Card
-            className={cn(
-              "rounded-2xl reveal-up stagger-3 overflow-hidden bg-gradient-to-br",
-              economyMonthTotal < 0 ? "border-destructive/20 from-destructive/5 to-destructive/10" : "border-primary/20 from-primary/5 to-primary/10",
-            )}
-          >
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{t("savings")}</CardTitle>
-              <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
-                <DollarSign className={cn("w-4 h-4", balanceTone(economyMonthTotal))} />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className={cn("text-3xl lg:text-4xl font-bold tabular-nums", balanceTone(economyMonthTotal))}>{formatBRLMasked(economyMonthTotal, isHidden)}</div>
-              <p className="text-xs text-muted-foreground mt-1 capitalize">{monthLabel}</p>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-2 mb-8">
-          <Card data-tour="expense-chart" className="surface-card rounded-2xl reveal-up stagger-1">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-base font-semibold">{t("expensesByCategory")}</CardTitle>
-              <Link to="/reports">
-                <Button variant="ghost" size="sm" className="text-xs text-muted-foreground h-7 px-2">
-                  {t("viewReport")}
-                </Button>
-              </Link>
+          <Card data-tour="expense-chart" className="min-w-0">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0">
+              <CardTitle>{t("expensesByCategory")}</CardTitle>
+              <ReportLink label={t("viewReport")} />
             </CardHeader>
             <CardContent>
               {isLoadingChart ? (
@@ -173,19 +147,15 @@ const Dashboard = () => {
               ) : expenseChartError ? (
                 <ErrorStateCard message={expenseChartError} onRetry={handleRefresh} className="h-40" />
               ) : (
-                <ExpensePieChart data={chartData} totalExpense={totalExpense} compact isHidden={isHidden} />
+                <CategoryBars data={chartData} isHidden={isHidden} />
               )}
             </CardContent>
           </Card>
 
-          <Card className="surface-card rounded-2xl reveal-up stagger-2">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-base font-semibold">{t("incomeByCategory")}</CardTitle>
-              <Link to="/reports">
-                <Button variant="ghost" size="sm" className="text-xs text-muted-foreground h-7 px-2">
-                  {t("viewReport")}
-                </Button>
-              </Link>
+          <Card className="min-w-0">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0">
+              <CardTitle>{t("incomeByCategory")}</CardTitle>
+              <ReportLink label={t("viewReport")} />
             </CardHeader>
             <CardContent>
               {isLoadingIncomeChart ? (
@@ -193,15 +163,22 @@ const Dashboard = () => {
               ) : incomeChartError ? (
                 <ErrorStateCard message={incomeChartError} onRetry={handleRefresh} className="h-40" />
               ) : (
-                <ExpensePieChart data={incomeChartData} totalExpense={totalIncome} compact isHidden={isHidden} />
+                <CategoryBars data={incomeChartData} isHidden={isHidden} />
               )}
             </CardContent>
           </Card>
         </div>
-
       </main>
     </div>
   );
 };
+
+function ReportLink({ label }: { label: string }) {
+  return (
+    <Button asChild variant="ghost" size="sm" className="-my-2 text-muted-foreground">
+      <Link to="/reports">{label}</Link>
+    </Button>
+  );
+}
 
 export default Dashboard;

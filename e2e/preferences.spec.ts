@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./support/fixtures";
-import { choose } from "./support/ui";
+import { choose, closeMenuIfCollapsed, openMenuIfCollapsed } from "./support/ui";
 
 async function expectPreferences(page: Page) {
   // Inglês, tema escuro e valores escondidos.
@@ -17,8 +17,10 @@ test.describe("preferências", () => {
     void signedIn;
     await expect(page.getByText("Receitas", { exact: true })).toBeVisible();
 
+    await openMenuIfCollapsed(page);
     await choose(page, page.getByRole("combobox", { name: "Idioma" }), "English");
     await page.getByRole("button", { name: "Switch to dark theme" }).click();
+    await closeMenuIfCollapsed(page);
     await page.getByRole("button", { name: "Hide values" }).click();
     await expectPreferences(page);
 

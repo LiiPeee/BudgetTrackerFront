@@ -6,6 +6,7 @@ import { TransactionsFiltersCard } from "@/components/transactions/TransactionsF
 import { TransactionsPaginatedTable } from "@/components/transactions/TransactionsPaginatedTable";
 import { TransactionsSummaryCards } from "@/components/transactions/TransactionsSummaryCards";
 import { ErrorStateCard } from "@/components/ui/async-state";
+import { Button } from "@/components/ui/button";
 import { LoadingButton } from "@/components/ui/loading-button";
 import { RefreshAllButton } from "@/components/ui/RefreshAll";
 import { TRANSACTION_CATEGORY_OPTIONS } from "@/constants/transaction-categories";
@@ -13,6 +14,7 @@ import { exportCsv } from "@/helper/csv";
 import type { TransactionForm } from "@/helper/transaction";
 import { buildTransactionsCsv } from "@/helper/transaction-export";
 import { useContact } from "@/hooks/contact/use-contact";
+import { useIsCompact } from "@/hooks/use-is-compact";
 import { useProductTour } from "@/hooks/use-product-tour";
 import { useTransaction } from "@/hooks/transaction/use-create-transaction";
 import { useFinancialSummary } from "@/hooks/transaction/use-financial-summary";
@@ -20,7 +22,7 @@ import { fetchAllTransactions, useTransactionsList } from "@/hooks/transaction/u
 import { isTransactionFilterPreset, useTransactionFilters } from "@/hooks/transaction/use-transaction-filters";
 import { getErrorMessage } from "@/lib/api";
 import { useQueryClient } from "@tanstack/react-query";
-import { Download } from "lucide-react";
+import { Download, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
@@ -32,6 +34,9 @@ const TransactionsList = () => {
   const location = useLocation();
   const filterPreset = isTransactionFilterPreset(location.state) ? location.state : undefined;
   const [isExporting, setIsExporting] = useState(false);
+  const isCompact = useIsCompact();
+  // No celular os filtros ficam atrás de um botão, para a lista aparecer primeiro.
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   useProductTour("transactions");
 
@@ -94,6 +99,7 @@ const TransactionsList = () => {
 
   const handleApplyFilters = () => {
     applyFilters();
+    setFiltersOpen(false);
     void queryClient.invalidateQueries({ queryKey: ["transactions", "list"] });
   };
 
@@ -126,13 +132,14 @@ const TransactionsList = () => {
     <div className="page-shell">
       <Header />
 
-      <main className="container mx-auto px-4 py-8 lg:py-10">
+      <main className="mx-auto w-full max-w-7xl px-4 py-5 md:px-6 md:py-6">
         <PageHeader
           title={t("pageTitle")}
-          subtitle={t("pageSubtitle")}
           action={
-            <div data-tour="new-transaction">
+            <div data-tour={isCompact ? undefined : "new-transaction"}>
               <TransactionFormDialog
+                // No celular quem lança é o "+"; aqui o formulário só edita.
+                trigger={isCompact ? null : undefined}
                 open={isDialogOpen}
                 onOpenChange={onOpenChange}
                 onPrepareNew={() => void getAllContact()}
@@ -146,10 +153,6 @@ const TransactionsList = () => {
           }
         />
 
-        <div className="mb-6 flex justify-end">
-          <HideValuesToggle className="rounded-xl border border-glass bg-card/70" />
-        </div>
-
         <TransactionsSummaryCards
           incomeMonthTotal={incomeMonthTotal}
           expenseMonthTotal={expenseMonthTotal}
@@ -158,40 +161,52 @@ const TransactionsList = () => {
           onRetry={() => void refetchSummary()}
         />
 
-        <div className="flex flex-wrap items-center gap-3">
-          <RefreshAllButton isRefreshing={isRefreshing || isSummaryFetching} onRefresh={handleRefresh} />
-          <LoadingButton
-            variant="outline"
-            className="gap-2 rounded-xl"
-            onClick={handleExportCsv}
-            isLoading={isExporting}
-            loadingText={t("exporting")}
-            disabled={totalRecords === 0}
-          >
-            <Download className="h-4 w-4" />
-            {t("exportCsv")}
-          </LoadingButton>
-        </div>
-
         <div data-tour="filters-card">
-          <TransactionsFiltersCard
-            month={month}
-            year={year}
-            filterCategory={filterCategory}
-            filterType={filterType}
-            filterContact={filterContact}
-            filterPaid={filterPaid}
-            filterInstallments={filterInstallments}
-            contacts={contacts}
-            onChangeMonth={setMonth}
-            onChangeYear={setYear}
-            onChangeCategory={setFilterCategory}
-            onChangeType={setFilterType}
-            onChangeContact={setFilterContact}
-            onChangePaid={setFilterPaid}
-            onChangeInstallments={setFilterInstallments}
-            onApplyFilters={handleApplyFilters}
-          />
+          <div className="mb-3 flex items-center gap-2">
+            {isCompact ? (
+              <Button variant="outline" className="gap-2" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((open) => !open)}>
+                <SlidersHorizontal className="h-4 w-4" />
+                {t("filters")}
+              </Button>
+            ) : null}
+            <div className="ml-auto flex items-center gap-1">
+              <HideValuesToggle />
+              <RefreshAllButton isRefreshing={isRefreshing || isSummaryFetching} onRefresh={handleRefresh} />
+              <LoadingButton
+                variant="outline"
+                className="gap-2"
+                onClick={handleExportCsv}
+                isLoading={isExporting}
+                loadingText={t("exporting")}
+                disabled={totalRecords === 0}
+              >
+                <Download className="h-4 w-4" />
+                {/* Em telas estreitas fica só o ícone; o nome continua para leitor de tela. */}
+                <span className="max-sm:sr-only">{t("exportCsv")}</span>
+              </LoadingButton>
+            </div>
+          </div>
+
+          {!isCompact || filtersOpen ? (
+            <TransactionsFiltersCard
+              month={month}
+              year={year}
+              filterCategory={filterCategory}
+              filterType={filterType}
+              filterContact={filterContact}
+              filterPaid={filterPaid}
+              filterInstallments={filterInstallments}
+              contacts={contacts}
+              onChangeMonth={setMonth}
+              onChangeYear={setYear}
+              onChangeCategory={setFilterCategory}
+              onChangeType={setFilterType}
+              onChangeContact={setFilterContact}
+              onChangePaid={setFilterPaid}
+              onChangeInstallments={setFilterInstallments}
+              onApplyFilters={handleApplyFilters}
+            />
+          ) : null}
         </div>
 
         {listError ? (

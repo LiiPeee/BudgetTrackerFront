@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./support/fixtures";
-import { brl, choose, dataRows, dialog, fillTransactionForm, goTo, MONTH_NAMES, monthFromNow, notice, signIn } from "./support/ui";
+import { brl, choose, dataRows, dialog, fillTransactionForm, goTo, isCompact, MONTH_NAMES, monthFromNow, notice, showRowActions, signIn } from "./support/ui";
 
 function filtersCard(page: Page): Locator {
   return page.locator('[data-tour="filters-card"]');
@@ -14,6 +14,10 @@ function filter(page: Page, label: string): Locator {
 
 async function applyFilters(page: Page, filters: { month?: { month: number; year: number }; [label: string]: unknown }) {
   const { month, ...selects } = filters;
+  if (isCompact(page)) {
+    const toggle = page.getByRole("button", { name: "Filtros", exact: true });
+    if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
+  }
   if (month) {
     await choose(page, filter(page, "Mês"), MONTH_NAMES[month.month - 1]);
     await filtersCard(page).getByText("Ano", { exact: true }).locator("xpath=..").getByRole("spinbutton").fill(String(month.year));
@@ -82,6 +86,7 @@ test.describe("transações", () => {
     await expect(created).toContainText("Despesa");
     await expect(created.getByRole("cell").nth(5)).toHaveText("Não");
 
+    await showRowActions(created);
     await created.getByRole("button", { name: "Editar transação" }).click();
     const edit = dialog(page, "Editar Transação");
     await expect(edit.getByLabel("Nome da Transação")).toHaveValue("Pão e leite");
@@ -90,11 +95,13 @@ test.describe("transações", () => {
     await expect(notice(page, "Transação atualizada com sucesso!")).toBeVisible();
     await expect(row(page, "Pão e leite")).toContainText(brl(150));
 
+    await showRowActions(row(page, "Pão e leite"));
     await row(page, "Pão e leite").getByRole("button", { name: "Marcar como pago" }).click();
     await expect(notice(page, "Status de pagamento atualizado com sucesso!")).toBeVisible();
     await expect(row(page, "Pão e leite").getByRole("cell").nth(5)).toHaveText("Sim");
     await expect(row(page, "Pão e leite").getByRole("button", { name: "Marcar como não pago" })).toBeVisible();
 
+    await showRowActions(row(page, "Pão e leite"));
     await row(page, "Pão e leite").getByRole("button", { name: "Excluir transação" }).click();
     await page.getByRole("alertdialog", { name: "Excluir transação?" }).getByRole("button", { name: "Excluir" }).click();
     await expect(notice(page, "Transação excluída com sucesso!")).toBeVisible();

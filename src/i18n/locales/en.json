@@ -5,7 +5,6 @@
     "logout": "Sign out",
     "loggingOut": "Signing out...",
     "language": "Language",
-    "openMenu": "Open navigation menu",
     "nav": {
       "dashboard": "Dashboard",
       "transactions": "Transactions",
@@ -14,7 +13,9 @@
       "portfolio": "Portfolio",
       "reports": "Reports",
       "account": "My account",
-      "quickAccess": "Quick access"
+      "quickAccess": "Quick access",
+      "more": "More",
+      "moreDescription": "Other screens, language, theme and sign out"
     },
     "loadingData": "Loading data...",
     "loadErrorTitle": "Could not load",
@@ -151,7 +152,10 @@
     "viewBudgets": "View budgets",
     "summaryError": "Could not load the month totals.",
     "expenseChartError": "Could not load expenses by category.",
-    "incomeChartError": "Could not load income by category."
+    "incomeChartError": "Could not load income by category.",
+    "toPay": "To pay",
+    "nothingToPay": "Nothing open this month.",
+    "seeAll": "See all"
   },
   "contacts": {
     "pageTitle": "Contacts",
@@ -404,7 +408,9 @@
     "installmentTotal": "Total: {{installments}} installments of {{amount}} = {{total}}",
     "fieldFirstInstallment": "First installment",
     "firstInstallmentCurrent": "This month ({{month}})",
-    "firstInstallmentNext": "Next month ({{month}})"
+    "firstInstallmentNext": "Next month ({{month}})",
+    "statusOpen": "open",
+    "statusPaid": "paid"
   },
   "validation": {
     "emailInvalid": "Invalid email",

@@ -30,7 +30,7 @@ export class ScreenErrorBoundary extends Component<Props, State> {
         <TriangleAlert className="h-12 w-12 text-destructive" />
         <h1 className="text-2xl font-bold text-foreground">{i18n.t("screenErrorTitle")}</h1>
         <p className="max-w-sm text-muted-foreground">{i18n.t("screenErrorDescription")}</p>
-        <Button className="rounded-xl" onClick={reload}>
+        <Button className="rounded-lg" onClick={reload}>
           {i18n.t("retry")}
         </Button>
       </main>
