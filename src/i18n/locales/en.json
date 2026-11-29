@@ -47,7 +47,10 @@
     "usePassword": "Sign in with password",
     "unlockReason": "Unlock the app",
     "screenErrorTitle": "Could not open this screen",
-    "screenErrorDescription": "Check your connection and try again."
+    "screenErrorDescription": "Check your connection and try again.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "preferences": "Preferences"
   },
   "auth": {
     "welcome": "Welcome",
@@ -155,7 +158,23 @@
     "incomeChartError": "Could not load income by category.",
     "toPay": "To pay",
     "nothingToPay": "Nothing open this month.",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "leftOver": "Left this month",
+    "shortfall": "Short this month",
+    "spent": "Spent",
+    "received": "Received",
+    "paceLess": "{{value}} less than in {{month}}",
+    "paceMore": "{{value}} more than in {{month}}",
+    "paceSame": "Same as in {{month}}",
+    "paceHint": "spending up to day {{day}} · dotted line: {{month}}",
+    "paceAria": "Cumulative spending this month and the previous one",
+    "whereItWent": "Where it went",
+    "ofSpending": "{{value}}% of spending",
+    "dueToday": "due today",
+    "dueTomorrow": "due tomorrow",
+    "dueOn": "due on day {{day}}",
+    "dueYesterday": "was due yesterday",
+    "overdueOn": "was due on day {{day}}"
   },
   "contacts": {
     "pageTitle": "Contacts",
@@ -220,7 +239,8 @@
     "colCategory": "Category",
     "colValue": "Amount",
     "colPercent": "% of Total",
-    "total": "Total"
+    "total": "Total",
+    "incomeTitle": "Income by category"
   },
   "budgets": {
     "pageTitle": "Budgets",
@@ -282,7 +302,7 @@
     }
   },
   "transactions": {
-    "pageTitle": "All Transactions",
+    "pageTitle": "Transactions",
     "pageSubtitle": "View, filter and manage your transactions with ease",
     "exportCsv": "Export CSV",
     "exporting": "Exporting...",
@@ -410,7 +430,18 @@
     "firstInstallmentCurrent": "This month ({{month}})",
     "firstInstallmentNext": "Next month ({{month}})",
     "statusOpen": "open",
-    "statusPaid": "paid"
+    "statusPaid": "paid",
+    "filter": "Filter",
+    "quickAll": "All",
+    "quickOpen": "Open",
+    "quickIncome": "Income",
+    "search": "Search",
+    "searchPlaceholder": "Name, contact or category",
+    "noMatches": "Nothing matches that text.",
+    "leftOver": "Left",
+    "shortfall": "Short",
+    "received": "Received",
+    "spent": "Spent"
   },
   "validation": {
     "emailInvalid": "Invalid email",

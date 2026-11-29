@@ -42,6 +42,13 @@ All colors MUST be HSL.
     --ring: 168 76% 24%;
 
     --radius: 0.5rem;
+
+    --brand: 168 82% 17%;
+    --brand-active: 165 77% 24%;
+    --brand-foreground: 0 0% 100%;
+    --brand-muted: 156 55% 77%;
+    --brand-accent: 157 53% 58%;
+    --brand-track: 166 86% 11%;
   }
 
   .dark {
@@ -75,6 +82,10 @@ All colors MUST be HSL.
     --border: 215 14% 19%;
     --input: 215 14% 27%;
     --ring: 162 55% 48%;
+
+    --brand: 168 62% 12%;
+    --brand-active: 165 55% 19%;
+    --brand-track: 168 70% 7%;
   }
 }
 

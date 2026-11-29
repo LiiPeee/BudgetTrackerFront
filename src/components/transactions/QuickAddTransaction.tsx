@@ -9,7 +9,9 @@ import { useTranslation } from "react-i18next";
 export function QuickAddTransaction() {
   const { t } = useTranslation("transactions");
   const { submitTransaction, onOpenChange, transactionDefaults, editingTransaction, isDialogOpen } = useTransaction();
-  const { contacts, refetch } = useContactsQuery();
+  // Os contatos só são buscados quando o formulário abre: o botão está em todas as telas, e uma
+  // busca em segundo plano logo após excluir a conta recarregava a página.
+  const { contacts, refetch } = useContactsQuery({ enabled: isDialogOpen });
 
   return (
     <TransactionFormDialog

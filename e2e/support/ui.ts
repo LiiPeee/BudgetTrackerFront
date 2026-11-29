@@ -63,13 +63,15 @@ export async function showRowActions(row: Locator): Promise<void> {
 }
 
 /** Vai para uma área pela coluna lateral (ou pelo menu "Mais", no celular). */
-export async function goTo(page: Page, section: "Início" | "Transações" | "Contatos" | "Orçamentos" | "Carteira" | "Relatórios"): Promise<void> {
+export async function goTo(page: Page, section: "Início" | "Minha conta" | "Transações" | "Contatos" | "Orçamentos" | "Carteira" | "Relatórios"): Promise<void> {
   await openMenuIfCollapsed(page);
   await page.getByRole("navigation").getByRole("link", { name: section, exact: true }).click();
 }
 
 export async function signOut(page: Page): Promise<void> {
+  // Idioma, tema e saída ficam em "Minha conta".
   await openMenuIfCollapsed(page);
+  await page.getByRole("navigation").getByRole("link", { name: "Minha conta", exact: true }).click();
   await page.getByRole("button", { name: "Sair" }).click();
   await expect(page).toHaveURL(/\/auth$/);
 }

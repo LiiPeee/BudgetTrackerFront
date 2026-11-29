@@ -1,43 +1,28 @@
+import { CategoryIcon } from "@/components/category/CategoryIcon";
+import { RowActions, SignedAmount, type TransactionActions } from "@/components/transactions/transaction-parts";
 import { TableLoadingState } from "@/components/ui/async-state";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
+import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getCategoryLabel } from "@/helper/category";
-import { formatDateOnly } from "@/helper/date";
-import { TRANSACTION_TYPE, type TransactionResponse } from "@/helper/transaction";
-import { cn, formatBRL, RECURRENCE_LABEL_KEY } from "@/helper/utils";
-import { useIsCompact } from "@/hooks/use-is-compact";
-import { CircleCheck, CircleX, Pencil, ReceiptText } from "lucide-react";
-import { Fragment, useState } from "react";
+import { shortDate } from "@/helper/relative-date";
+import type { TransactionResponse } from "@/helper/transaction";
+import { sortByDateDescending } from "@/helper/transaction-amount";
+import { useRecurrenceLabel } from "@/hooks/transaction/use-recurrence-label";
+import { ReceiptText } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 const COLUMNS = [
-  "colDate",
-  "colName",
-  "colCategory",
-  "colType",
-  "colAmount",
-  "colStatus",
-  "colContactName",
-  "colRecurrence",
-  "colInstallments",
-  "colActions",
+  ["date", "colDate"],
+  ["name", "colName"],
+  ["category", "colCategory"],
+  ["contact", "colContactName"],
+  ["status", "colStatus"],
+  ["amount", "colAmount"],
+  ["actions", "colActions"],
 ] as const;
 
-const dateKey = (transaction: TransactionResponse) => String(transaction.competenceDate ?? transaction.createdDate ?? "");
-
-const sortByDateDescending = (transactions: TransactionResponse[]) => [...transactions].sort((left, right) => dateKey(right).localeCompare(dateKey(left)));
-
-type TransactionsPaginatedTableProps = {
+type TransactionsPaginatedTableProps = TransactionActions & {
   transactions: TransactionResponse[];
   currentPage: number;
   totalPages: number;
@@ -45,11 +30,9 @@ type TransactionsPaginatedTableProps = {
   pageSize: number;
   isLoading?: boolean;
   onPageChange: (page: number) => void;
-  onEdit: (transaction: TransactionResponse) => void;
-  onDelete: (id: number) => void;
-  onTogglePaid: (transaction: TransactionResponse) => void;
 };
 
+/** Tabela do computador. As ações aparecem ao passar o mouse ou ao chegar nelas pelo teclado. */
 export function TransactionsPaginatedTable({
   transactions,
   currentPage,
@@ -57,155 +40,80 @@ export function TransactionsPaginatedTable({
   totalRecords,
   isLoading = false,
   onPageChange,
-  onEdit,
-  onDelete,
-  onTogglePaid,
+  ...actions
 }: TransactionsPaginatedTableProps) {
-  const { t } = useTranslation("transactions");
-  const [expandedId, setExpandedId] = useState<number | null>(null);
-  const isCompact = useIsCompact();
-
-  /**
-   * Uma linha, com as mesmas células nas duas larguras. No celular ela vira duas linhas de texto
-   * (nome e valor; categoria, parcela e situação); o resto fica só para leitor de tela, e as ações
-   * aparecem ao tocar.
-   */
-  function renderRow(transaction: TransactionResponse, date: string) {
-    const isExpense = transaction.typeTransaction === TRANSACTION_TYPE.EXPENSE;
-    const isOpen = expandedId === transaction.id;
-    const name = transaction.name ?? "-";
-    const cell = (compact: string, desktop = "") => (isCompact ? cn("block p-0", compact) : cn("whitespace-nowrap px-2 py-2.5", desktop));
-    const detail = "order-5 text-xs text-muted-foreground before:mr-1 before:content-['·']";
-
-    return (
-      <TableRow
-        role="row"
-        onClick={isCompact ? () => setExpandedId(isOpen ? null : transaction.id) : undefined}
-        className={
-          isCompact ? "relative flex flex-wrap items-center gap-x-1.5 px-4 py-2 after:order-3 after:basis-full after:content-['']" : undefined
-        }
-      >
-        <TableCell role="cell" data-label={t("colDate")} className={cell("sr-only")}>
-          {date}
-        </TableCell>
-        <TableCell role="cell" data-label={t("colName")} className={cell("order-1 min-w-0 flex-1", "max-w-40 truncate font-medium")}>
-          {isCompact ? (
-            <button type="button" data-row-toggle aria-expanded={isOpen} className="-my-2 block min-h-11 w-full truncate text-left text-sm font-medium">
-              {name}
-            </button>
-          ) : (
-            name
-          )}
-        </TableCell>
-        <TableCell role="cell" data-label={t("colCategory")} className={cell("order-4 text-xs text-muted-foreground")}>
-          {getCategoryLabel(transaction.category?.name)}
-        </TableCell>
-        <TableCell role="cell" data-label={t("colType")} className={cell("sr-only", "text-muted-foreground")}>
-          {isExpense ? t("typeExpense") : transaction.typeTransaction === TRANSACTION_TYPE.INCOME ? t("typeIncome") : "-"}
-        </TableCell>
-        <TableCell
-          role="cell"
-          data-label={t("colAmount")}
-          className={cn(cell("order-2 text-sm", "text-right"), "font-semibold tabular-nums", isExpense ? "text-destructive" : "text-success")}
-        >
-          {formatBRL(Number(transaction.amount) || 0)}
-        </TableCell>
-        <TableCell
-          role="cell"
-          data-label={t("colStatus")}
-          data-status={transaction.paid ? t("statusPaid") : t("statusOpen")}
-          className={cell(cn(detail, "order-6 after:content-[attr(data-status)]"))}
-        >
-          <span className={isCompact ? "sr-only" : undefined}>{transaction.paid === true ? t("yes") : transaction.paid === false ? t("no") : "-"}</span>
-        </TableCell>
-        <TableCell role="cell" data-label={t("colContactName")} className={cell(isOpen ? "order-7 basis-full text-xs text-muted-foreground" : "sr-only", "max-w-32 truncate")}>
-          {transaction.contact?.name ?? "-"}
-        </TableCell>
-        <TableCell role="cell" data-label={t("colRecurrence")} className={cell("sr-only", "text-muted-foreground")}>
-          {transaction.recurrence && RECURRENCE_LABEL_KEY[transaction.recurrence as keyof typeof RECURRENCE_LABEL_KEY]
-            ? t(`recLabel.${RECURRENCE_LABEL_KEY[transaction.recurrence as keyof typeof RECURRENCE_LABEL_KEY]}`)
-            : (transaction.recurrence ?? "-")}
-        </TableCell>
-        <TableCell role="cell" data-label={t("colInstallments")} className={cell(transaction.quantityOfInstallment ? detail : "sr-only", "text-muted-foreground")}>
-          {transaction.quantityOfInstallment ?? "-"}
-        </TableCell>
-        <TableCell
-          role="cell"
-          data-label={t("colActions")}
-          className={cell(isOpen ? "order-8 basis-full" : "hidden", "text-right")}
-          onClick={(event) => event.stopPropagation()}
-        >
-          <div className="flex justify-end gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={transaction.paid === true ? t("markUnpaidAria") : t("markPaidAria")}
-              onClick={() => onTogglePaid(transaction)}
-            >
-              {transaction.paid === true ? <CircleX className="w-4 h-4 text-destructive" /> : <CircleCheck className="w-4 h-4 text-success" />}
-            </Button>
-            <Button variant="ghost" size="icon" aria-label={t("editAria")} onClick={() => onEdit(transaction)}>
-              <Pencil className="w-4 h-4" />
-            </Button>
-            <ConfirmDeleteButton
-              label={t("deleteAria")}
-              title={t("confirmDeleteTitle")}
-              description={t("confirmDeleteDescription", { name: transaction.name ?? "" })}
-              onConfirm={() => onDelete(transaction.id)}
-            />
-          </div>
-        </TableCell>
-      </TableRow>
-    );
-  }
+  const { t, i18n } = useTranslation("transactions");
+  const recurrenceLabel = useRecurrenceLabel();
 
   return (
     <Card className="overflow-hidden">
-      <CardHeader className={isCompact ? "pb-2" : undefined}>
-        <CardTitle>{t("tableTitle")} ({totalRecords})</CardTitle>
+      <CardHeader className="pb-3">
+        <CardTitle>
+          {t("tableTitle")} ({totalRecords})
+        </CardTitle>
       </CardHeader>
 
-      <CardContent className={isCompact ? "p-0 [&>div:first-child]:rounded-none [&>div:first-child]:border-x-0" : undefined}>
+      <CardContent className="px-0 pb-0 [&>div:first-child]:rounded-none [&>div:first-child]:border-x-0 [&>div:first-child]:border-b-0 md:px-0 md:pb-0">
         {isLoading && transactions.length === 0 ? (
-          <TableLoadingState columns={isCompact ? 2 : COLUMNS.length} rows={8} />
+          <TableLoadingState columns={COLUMNS.length} rows={8} />
         ) : (
-          <Table role="table" className={isCompact ? "block" : "table-auto"}>
-            <TableHeader className={isCompact ? "hidden" : undefined}>
+          <Table role="table">
+            <TableHeader className="sr-only">
               <TableRow role="row">
-                {COLUMNS.map((column) => (
-                  <TableHead key={column} role="columnheader" className="whitespace-nowrap px-2 normal-case tracking-normal">
-                    {t(column)}
+                {COLUMNS.map(([column, label]) => (
+                  <TableHead key={column} role="columnheader">
+                    {t(label)}
                   </TableHead>
                 ))}
               </TableRow>
             </TableHeader>
 
-            <TableBody className={isCompact ? "block" : undefined}>
+            <TableBody>
               {transactions.length === 0 ? (
-                <TableRow role="row" className={isCompact ? "block" : undefined}>
-                  <TableCell role="cell" className={isCompact ? "block" : undefined} colSpan={COLUMNS.length}>
+                <TableRow role="row">
+                  <TableCell role="cell" colSpan={COLUMNS.length}>
                     <div className="empty-state">
-                      <ReceiptText className="w-6 h-6 text-muted-foreground" />
+                      <ReceiptText className="h-6 w-6 text-muted-foreground" />
                       <p className="text-sm font-medium text-foreground">{t("emptyTitle")}</p>
                       <p className="text-xs text-muted-foreground">{t("emptySubtitle")}</p>
                     </div>
                   </TableCell>
                 </TableRow>
               ) : (
-                sortByDateDescending(transactions).map((transaction, index, sorted) => {
-                  const date = formatDateOnly(transaction.competenceDate ?? transaction.createdDate) || "-";
-                  const startsDay = index === 0 || date !== (formatDateOnly(sorted[index - 1].competenceDate ?? sorted[index - 1].createdDate) || "-");
+                sortByDateDescending(transactions).map((transaction) => {
+                  const date = transaction.competenceDate ?? transaction.createdDate;
+                  const details = [transaction.quantityOfInstallment, recurrenceLabel(transaction)].filter(Boolean).join(" · ");
+                  const cell = "px-3 py-2.5";
                   return (
-                    <Fragment key={transaction.id}>
-                      {isCompact && startsDay ? (
-                        <TableRow role="row" className="block bg-muted hover:bg-muted">
-                          <TableCell role="cell" colSpan={COLUMNS.length} className="block px-4 py-1.5 text-xs font-medium text-muted-foreground">
-                            {date}
-                          </TableCell>
-                        </TableRow>
-                      ) : null}
-                      {renderRow(transaction, date)}
-                    </Fragment>
+                    <TableRow key={transaction.id} role="row" className="group">
+                      <TableCell role="cell" data-col="date" className={`${cell} w-20 whitespace-nowrap pl-5 text-[13px] text-muted-foreground`}>
+                        {shortDate(date, i18n.language)}
+                      </TableCell>
+                      <TableCell role="cell" data-col="name" className={`${cell} max-w-64`}>
+                        <span className="flex items-center gap-3">
+                          <CategoryIcon name={transaction.category?.name} className="h-8 w-8" />
+                          <span data-name className="min-w-0 truncate font-medium">{transaction.name ?? "-"}</span>
+                          {details ? <span className="whitespace-nowrap text-[13px] text-muted-foreground">{details}</span> : null}
+                        </span>
+                      </TableCell>
+                      <TableCell role="cell" data-col="category" className={cell}>
+                        {getCategoryLabel(transaction.category?.name)}
+                      </TableCell>
+                      <TableCell role="cell" data-col="contact" className={`${cell} max-w-40 truncate text-muted-foreground`}>
+                        {transaction.contact?.name ?? "-"}
+                      </TableCell>
+                      <TableCell role="cell" data-col="status" className={`${cell} whitespace-nowrap text-[13px] text-amber-700 dark:text-amber-400`}>
+                        {transaction.paid === false ? t("statusOpen") : <span className="sr-only">{t("statusPaid")}</span>}
+                      </TableCell>
+                      <TableCell role="cell" data-col="amount" className={`${cell} whitespace-nowrap text-right`}>
+                        <SignedAmount transaction={transaction} />
+                      </TableCell>
+                      <TableCell role="cell" data-col="actions" className="w-36 py-0 pl-1 pr-3">
+                        <div className="opacity-0 focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+                          <RowActions transaction={transaction} {...actions} />
+                        </div>
+                      </TableCell>
+                    </TableRow>
                   );
                 })
               )}
@@ -213,13 +121,13 @@ export function TransactionsPaginatedTable({
           </Table>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 max-md:px-4 max-md:pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border px-5 py-3">
           <div className="text-sm text-muted-foreground">
             {t("pagination", { current: currentPage, total: totalPages })}
             <span className="ml-2">({t("totalLabel", { value: totalRecords })})</span>
           </div>
 
-          <Pagination>
+          <Pagination className="mx-0 w-auto">
             <PaginationContent>
               <PaginationItem>
                 <PaginationPrevious

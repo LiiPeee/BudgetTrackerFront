@@ -1,4 +1,6 @@
 import { ExpensePieChart } from "@/components/charts/ExpensePieChart";
+import { CategoryBars } from "@/components/dashboard/CategoryBars";
+import { useIncomeByCategory } from "@/hooks/transaction/use-income-by-category";
 import { Header } from "@/components/layout/Header";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { HideValuesToggle } from "@/components/layout/HideValuesToggle";
@@ -30,6 +32,7 @@ const Reports = () => {
   const [appliedMonth, setAppliedMonth] = useState(ym.month);
   const [appliedYear, setAppliedYear] = useState(ym.year);
   const { isLoading, error, chartData, totalExpense, refetch } = useExpenseByCategory(appliedMonth, appliedYear);
+  const income = useIncomeByCategory(appliedMonth, appliedYear);
 
   function handleCategoryClick(category: string) {
     const preset: TransactionFilterPreset = {
@@ -185,6 +188,21 @@ const Reports = () => {
             </CardContent>
           </Card>
         </div>
+
+        <Card className="mt-5">
+          <CardHeader>
+            <CardTitle className="text-base font-semibold">{t("incomeTitle")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {income.isLoading ? (
+              <LoadingStateCard className="h-32" lines={3} />
+            ) : income.error ? (
+              <ErrorStateCard message={income.error} onRetry={() => void income.refetch()} className="h-32" />
+            ) : (
+              <CategoryBars data={income.chartData} isHidden={isHidden} />
+            )}
+          </CardContent>
+        </Card>
       </main>
     </div>
   );

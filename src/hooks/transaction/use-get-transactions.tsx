@@ -65,12 +65,24 @@ export function resolveQueryPeriod(monthStr: string, yearStr: string): { month: 
   };
 }
 
-export function useTransactionsList(query: TransactionListQuery, page: number) {
+/** Todas as transações do filtro, para a lista do celular agrupar por dia e buscar. */
+export function useAllTransactions(query: TransactionListQuery, enabled: boolean) {
+  return useQuery({
+    queryKey: ["transactions", "all", query],
+    queryFn: () => fetchAllTransactions(query),
+    staleTime: QUERY_STALE_TIME,
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+}
+
+export function useTransactionsList(query: TransactionListQuery, page: number, enabled = true) {
   const { data, error, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["transactions", "list", query, page],
     queryFn: () => fetchTransactions(query, page),
     staleTime: QUERY_STALE_TIME,
     placeholderData: keepPreviousData,
+    enabled,
   });
 
   const pageSize = data?.pageSize ?? 10;

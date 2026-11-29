@@ -47,7 +47,10 @@
     "usePassword": "Entrar con la contraseña",
     "unlockReason": "Desbloquear la app",
     "screenErrorTitle": "No se pudo abrir esta pantalla",
-    "screenErrorDescription": "Revisa tu conexión e inténtalo de nuevo."
+    "screenErrorDescription": "Revisa tu conexión e inténtalo de nuevo.",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "preferences": "Preferencias"
   },
   "auth": {
     "welcome": "Bienvenido",
@@ -155,7 +158,23 @@
     "incomeChartError": "No se pudieron cargar los ingresos por categoría.",
     "toPay": "Por pagar",
     "nothingToPay": "Nada pendiente este mes.",
-    "seeAll": "Ver todas"
+    "seeAll": "Ver todas",
+    "leftOver": "Sobró este mes",
+    "shortfall": "Faltó este mes",
+    "spent": "Salió",
+    "received": "Entró",
+    "paceLess": "{{value}} menos que en {{month}}",
+    "paceMore": "{{value}} más que en {{month}}",
+    "paceSame": "Igual que en {{month}}",
+    "paceHint": "gastos hasta el día {{day}} · línea punteada: {{month}}",
+    "paceAria": "Gastos acumulados este mes y el anterior",
+    "whereItWent": "En qué se fue",
+    "ofSpending": "{{value}}% de los gastos",
+    "dueToday": "vence hoy",
+    "dueTomorrow": "vence mañana",
+    "dueOn": "vence el día {{day}}",
+    "dueYesterday": "venció ayer",
+    "overdueOn": "venció el día {{day}}"
   },
   "contacts": {
     "pageTitle": "Contactos",
@@ -220,7 +239,8 @@
     "colCategory": "Categoría",
     "colValue": "Valor",
     "colPercent": "% del Total",
-    "total": "Total"
+    "total": "Total",
+    "incomeTitle": "Ingresos por categoría"
   },
   "budgets": {
     "pageTitle": "Presupuestos",
@@ -282,7 +302,7 @@
     }
   },
   "transactions": {
-    "pageTitle": "Todas las Transacciones",
+    "pageTitle": "Transacciones",
     "pageSubtitle": "Visualiza, filtra y gestiona tus transacciones con agilidad",
     "exportCsv": "Exportar CSV",
     "exporting": "Exportando...",
@@ -410,7 +430,18 @@
     "firstInstallmentCurrent": "Este mes ({{month}})",
     "firstInstallmentNext": "El próximo mes ({{month}})",
     "statusOpen": "pendiente",
-    "statusPaid": "pagado"
+    "statusPaid": "pagado",
+    "filter": "Filtrar",
+    "quickAll": "Todo",
+    "quickOpen": "Pendientes",
+    "quickIncome": "Entradas",
+    "search": "Buscar",
+    "searchPlaceholder": "Nombre, contacto o categoría",
+    "noMatches": "Nada coincide con ese texto.",
+    "leftOver": "Sobró",
+    "shortfall": "Faltó",
+    "received": "Entró",
+    "spent": "Salió"
   },
   "validation": {
     "emailInvalid": "Correo inválido",

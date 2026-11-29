@@ -44,6 +44,14 @@ function appWindow(): string {
   return windows.find((window) => window.split("\n")[0].includes(`${APP}/`)) ?? "";
 }
 
+/** "Mais" → "Minha conta". */
+async function openAccount(page: Page) {
+  const link = page.getByRole("navigation").getByRole("link", { name: "Minha conta", exact: true });
+  await tapToShow(page, page.getByRole("button", { name: "Mais", exact: true }), link);
+  await link.click();
+  await expect(page.getByRole("heading", { name: "Minha conta" })).toBeVisible();
+}
+
 const row = (page: Page, text: string) => dataRows(page.getByRole("table")).filter({ hasText: text });
 
 test("E06 lança, marca como pago, edita e exclui uma transação", async () => {
@@ -148,13 +156,11 @@ test("E13 tema e valores escondidos continuam depois de fechar o app; escondidos
   await open(page, "/dashboard");
   expect(appWindow()).not.toMatch(/\bSECURE\b/);
 
-  // Tema e idioma ficam em "Mais".
-  const more = page.getByRole("button", { name: "Mais", exact: true });
-  await tapToShow(page, more, page.getByRole("button", { name: "Ativar tema escuro" }));
+  // Tema e idioma ficam em "Minha conta".
+  await openAccount(page);
   await page.getByRole("button", { name: "Ativar tema escuro" }).click();
   await expect(page.getByRole("button", { name: "Ativar tema claro" })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.locator(".bottom-nav").getByRole("link", { name: "Início" }).click();
   await page.getByRole("button", { name: "Ocultar valores" }).click();
   await expect.poll(appWindow).toMatch(/\bSECURE\b/);
 
@@ -172,10 +178,8 @@ test("E13 tema e valores escondidos continuam depois de fechar o app; escondidos
   // O fundo atrás do relógio acompanha o tema (no meio da barra, longe dos ícones).
   const brightness = () => screenPixel(540, 40).reduce((sum, value) => sum + value, 0) / 3;
   await expect.poll(brightness).toBeLessThan(90);
-  // "more" era da janela anterior ao fechamento do app.
-  await page.getByRole("button", { name: "Mais", exact: true }).click();
+  await openAccount(page);
   await page.getByRole("button", { name: "Ativar tema claro" }).click();
-  await page.keyboard.press("Escape");
   await expect.poll(brightness).toBeGreaterThan(200);
 });
 
@@ -184,9 +188,8 @@ test("E04 sair de uma conta e entrar em outra não mostra os dados da primeira",
   await open(page, "/contacts");
   await expect(row(page, "Mercado")).toBeVisible();
 
-  const signOut = page.getByRole("button", { name: "Sair" });
-  await tapToShow(page, page.getByRole("button", { name: "Mais", exact: true }), signOut);
-  await signOut.click();
+  await openAccount(page);
+  await page.getByRole("button", { name: "Sair" }).click();
   await signIn(page, second);
 
   await page.getByRole("button", { name: "Mais", exact: true }).click();

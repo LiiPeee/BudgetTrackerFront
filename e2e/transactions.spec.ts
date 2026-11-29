@@ -14,16 +14,14 @@ function filter(page: Page, label: string): Locator {
 
 async function applyFilters(page: Page, filters: { month?: { month: number; year: number }; [label: string]: unknown }) {
   const { month, ...selects } = filters;
-  if (isCompact(page)) {
-    const toggle = page.getByRole("button", { name: "Filtros", exact: true });
-    if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
-  }
+  const toggle = page.getByRole("button", { name: "Filtrar", exact: true });
+  if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
   if (month) {
     await choose(page, filter(page, "Mês"), MONTH_NAMES[month.month - 1]);
     await filtersCard(page).getByText("Ano", { exact: true }).locator("xpath=..").getByRole("spinbutton").fill(String(month.year));
   }
   for (const [label, option] of Object.entries(selects)) await choose(page, filter(page, label), option as string);
-  await page.getByRole("button", { name: "Consulta por Filtros" }).click();
+  await page.getByRole("button", { name: "Aplicar filtros" }).click();
 }
 
 function transactionsTable(page: Page): Locator {
@@ -34,27 +32,28 @@ function row(page: Page, text: string): Locator {
   return dataRows(transactionsTable(page)).filter({ hasText: text });
 }
 
-/** Soma os valores da coluna Valor das linhas listadas, separando receitas e despesas. */
+/** Uma célula da linha, qualquer que seja o desenho da largura. */
+const column = (line: Locator, name: string) => line.locator(`[data-col="${name}"]`);
+
+/** Soma os valores das linhas listadas, separando receitas e despesas. */
 async function sumListed(page: Page): Promise<{ income: number; expense: number }> {
   const totals = { income: 0, expense: 0 };
   for (const line of await dataRows(transactionsTable(page)).all()) {
-    const cells = await line.getByRole("cell").allInnerTexts();
-    const amount = Number(cells[4].replace(/[^\d,]/g, "").replace(",", "."));
-    if (cells[3] === "Receita") totals.income += amount;
+    const text = (await column(line, "amount").textContent())!;
+    const amount = Number(text.split("R$ ")[1].replace(/\./g, "").replace(",", "."));
+    if (text.includes("Receita")) totals.income += amount;
     else totals.expense += amount;
   }
   return totals;
 }
 
-/** Cartão de resumo (título → cabeçalho → cartão). */
-function summaryCard(page: Page, title: string): Locator {
-  return page.getByText(title, { exact: true }).locator("xpath=../..");
-}
+/** Um dos números do mês (saldo, entradas ou saídas). */
+const summary = (page: Page, key: "overview" | "balance" | "income" | "expense") => page.locator(`[data-summary="${key}"]`);
 
 /** Nomes das transações listadas, em ordem alfabética. */
 async function listedNames(page: Page): Promise<string[]> {
   const lines = await dataRows(transactionsTable(page)).all();
-  return (await Promise.all(lines.map((line) => line.getByRole("cell").nth(1).innerText()))).sort();
+  return (await Promise.all(lines.map((line) => line.locator("[data-name], [data-row-toggle]").innerText()))).sort();
 }
 
 function ddmmyyyy(day: number, month: number, year: number): string {
@@ -77,14 +76,15 @@ test.describe("transações", () => {
     await expect(notice(page, "Transação criada com sucesso!")).toBeVisible();
 
     // Painel: entra nas despesas do mês.
-    await expect(summaryCard(page, "Despesas")).toContainText(brl(123.45));
-    await expect(summaryCard(page, "Saldo")).toContainText(/-\s*R\$\s*123,45/);
+    await expect(summary(page, "expense")).toContainText(brl(123.45));
+    await expect(summary(page, "overview")).toContainText("Faltou este mês");
+    await expect(summary(page, "balance")).toContainText(brl(123.45));
 
     await goTo(page, "Transações");
     const created = row(page, "Pão e leite");
     await expect(created).toContainText(brl(123.45));
     await expect(created).toContainText("Despesa");
-    await expect(created.getByRole("cell").nth(5)).toHaveText("Não");
+    await expect(column(created, "status")).toHaveText("em aberto");
 
     await showRowActions(created);
     await created.getByRole("button", { name: "Editar transação" }).click();
@@ -98,7 +98,7 @@ test.describe("transações", () => {
     await showRowActions(row(page, "Pão e leite"));
     await row(page, "Pão e leite").getByRole("button", { name: "Marcar como pago" }).click();
     await expect(notice(page, "Status de pagamento atualizado com sucesso!")).toBeVisible();
-    await expect(row(page, "Pão e leite").getByRole("cell").nth(5)).toHaveText("Sim");
+    await expect(column(row(page, "Pão e leite"), "status")).toHaveText("pago");
     await expect(row(page, "Pão e leite").getByRole("button", { name: "Marcar como não pago" })).toBeVisible();
 
     await showRowActions(row(page, "Pão e leite"));
@@ -106,7 +106,7 @@ test.describe("transações", () => {
     await page.getByRole("alertdialog", { name: "Excluir transação?" }).getByRole("button", { name: "Excluir" }).click();
     await expect(notice(page, "Transação excluída com sucesso!")).toBeVisible();
     await expect(row(page, "Pão e leite")).toHaveCount(0);
-    await expect(transactionsTable(page).getByText("Nenhuma transação encontrada")).toBeVisible();
+    await expect(page.getByText("Nenhuma transação encontrada")).toBeVisible();
   });
 
   for (const first of ["current", "next"] as const) {
@@ -141,15 +141,17 @@ test.describe("transações", () => {
         const listed = dataRows(transactionsTable(page)).filter({ hasText: "Geladeira" });
         await expect(listed).toHaveCount(1);
         // Mês sem dia 31 vence no último dia do mês.
-        await expect(listed.getByRole("cell").nth(0)).toHaveText(ddmmyyyy(Math.min(31, lastDayOf(month, year)), month, year));
+        // No celular a data completa fica para o leitor de tela; no computador aparece curta.
+        const day = Math.min(31, lastDayOf(month, year));
+        await expect(column(listed, "date")).toHaveText(isCompact(page) ? ddmmyyyy(day, month, year) : `${day} ${MONTH_NAMES[month - 1].slice(0, 3).toLowerCase()}`);
         await expect(listed).toContainText(brl(100));
-        await expect(listed.getByRole("cell").nth(8)).toHaveText(`${installment}/3`);
+        await expect(listed).toContainText(`${installment}/3`);
       }
 
       // Antes da primeira parcela e depois da última, nada.
       for (const offset of [start - 1, start + 3]) {
         await applyFilters(page, { month: monthFromNow(offset) });
-        await expect(transactionsTable(page).getByText("Nenhuma transação encontrada")).toBeVisible();
+        await expect(page.getByText("Nenhuma transação encontrada")).toBeVisible();
       }
     });
   }
@@ -179,9 +181,12 @@ test.describe("transações", () => {
     await expect(rows).toHaveCount(4);
     const sums = await sumListed(page);
     expect(sums).toEqual({ income: 1000, expense: 290 });
-    await expect(summaryCard(page, "Receitas")).toContainText(brl(1000));
-    await expect(summaryCard(page, "Despesas")).toContainText(brl(290));
-    await expect(summaryCard(page, "Saldo")).toContainText(brl(710));
+    // No celular a tela de transações é só a lista; os totais ficam no resumo.
+    if (!isCompact(page)) {
+      await expect(summary(page, "income")).toContainText(brl(1000));
+      await expect(summary(page, "expense")).toContainText(brl(290));
+      await expect(summary(page, "balance")).toContainText(brl(710));
+    }
 
     await applyFilters(page, { Tipo: "Despesa" });
     await expect(rows).toHaveCount(3);

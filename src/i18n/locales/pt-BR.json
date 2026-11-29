@@ -47,7 +47,10 @@
     "usePassword": "Entrar com a senha",
     "unlockReason": "Desbloquear o Controle Financeiro",
     "screenErrorTitle": "Não foi possível abrir esta tela",
-    "screenErrorDescription": "Verifique sua conexão e tente de novo."
+    "screenErrorDescription": "Verifique sua conexão e tente de novo.",
+    "today": "Hoje",
+    "yesterday": "Ontem",
+    "preferences": "Preferências"
   },
   "auth": {
     "welcome": "Bem-vindo",
@@ -155,7 +158,23 @@
     "incomeChartError": "Não foi possível carregar as receitas por categoria.",
     "toPay": "A pagar",
     "nothingToPay": "Nada em aberto neste mês.",
-    "seeAll": "Ver todas"
+    "seeAll": "Ver todas",
+    "leftOver": "Sobrou este mês",
+    "shortfall": "Faltou este mês",
+    "spent": "Saiu",
+    "received": "Entrou",
+    "paceLess": "{{value}} a menos que em {{month}}",
+    "paceMore": "{{value}} a mais que em {{month}}",
+    "paceSame": "O mesmo que em {{month}}",
+    "paceHint": "gastos até o dia {{day}} · linha pontilhada: {{month}}",
+    "paceAria": "Gastos acumulados neste mês e no anterior",
+    "whereItWent": "Para onde foi",
+    "ofSpending": "{{value}}% dos gastos",
+    "dueToday": "vence hoje",
+    "dueTomorrow": "vence amanhã",
+    "dueOn": "vence dia {{day}}",
+    "dueYesterday": "venceu ontem",
+    "overdueOn": "venceu dia {{day}}"
   },
   "contacts": {
     "pageTitle": "Contatos",
@@ -220,7 +239,8 @@
     "colCategory": "Categoria",
     "colValue": "Valor",
     "colPercent": "% do Total",
-    "total": "Total"
+    "total": "Total",
+    "incomeTitle": "Receitas por categoria"
   },
   "budgets": {
     "pageTitle": "Orçamentos",
@@ -282,7 +302,7 @@
     }
   },
   "transactions": {
-    "pageTitle": "Todas as Transações",
+    "pageTitle": "Transações",
     "pageSubtitle": "Visualize, filtre e gerencie suas transações com agilidade",
     "exportCsv": "Exportar CSV",
     "exporting": "Exportando...",
@@ -314,7 +334,7 @@
     "filterInstallmentsLabel": "Parcelas",
     "allInstallments": "Todas as transações",
     "onlyInstallments": "Somente parceladas",
-    "applyFilters": "Consulta por Filtros",
+    "applyFilters": "Aplicar filtros",
     "tableTitle": "Transações",
     "colDate": "Data",
     "colName": "Nome",
@@ -410,7 +430,18 @@
     "firstInstallmentCurrent": "Neste mês ({{month}})",
     "firstInstallmentNext": "No próximo mês ({{month}})",
     "statusOpen": "em aberto",
-    "statusPaid": "pago"
+    "statusPaid": "pago",
+    "filter": "Filtrar",
+    "quickAll": "Tudo",
+    "quickOpen": "Em aberto",
+    "quickIncome": "Entradas",
+    "search": "Buscar",
+    "searchPlaceholder": "Nome, contato ou categoria",
+    "noMatches": "Nada encontrado com esse texto.",
+    "leftOver": "Sobrou",
+    "shortfall": "Faltou",
+    "received": "Entrou",
+    "spent": "Saiu"
   },
   "validation": {
     "emailInvalid": "Email inválido",
