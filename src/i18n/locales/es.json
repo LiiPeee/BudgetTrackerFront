@@ -50,7 +50,11 @@
     "screenErrorDescription": "Revisa tu conexión e inténtalo de nuevo.",
     "today": "Hoy",
     "yesterday": "Ayer",
-    "preferences": "Preferencias"
+    "preferences": "Preferencias",
+    "previousPage": "Anterior",
+    "nextPage": "Siguiente",
+    "previousPageAria": "Página anterior",
+    "nextPageAria": "Página siguiente"
   },
   "auth": {
     "welcome": "Bienvenido",

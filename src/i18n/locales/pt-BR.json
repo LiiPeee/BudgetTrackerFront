@@ -50,7 +50,11 @@
     "screenErrorDescription": "Verifique sua conexão e tente de novo.",
     "today": "Hoje",
     "yesterday": "Ontem",
-    "preferences": "Preferências"
+    "preferences": "Preferências",
+    "previousPage": "Anterior",
+    "nextPage": "Próxima",
+    "previousPageAria": "Página anterior",
+    "nextPageAria": "Próxima página"
   },
   "auth": {
     "welcome": "Bem-vindo",

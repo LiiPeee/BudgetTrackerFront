@@ -50,7 +50,11 @@
     "screenErrorDescription": "Check your connection and try again.",
     "today": "Today",
     "yesterday": "Yesterday",
-    "preferences": "Preferences"
+    "preferences": "Preferences",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "previousPageAria": "Go to previous page",
+    "nextPageAria": "Go to next page"
   },
   "auth": {
     "welcome": "Welcome",
