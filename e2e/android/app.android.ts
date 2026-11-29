@@ -72,14 +72,14 @@ test.beforeAll(async ({ playwright }) => {
 let accountId: string;
 
 // Quando algo falha, guarda o log do Android (mostra cada chamada a plugin) e a tela do momento.
+// O Playwright exige desestruturar o primeiro argumento.
+// eslint-disable-next-line no-empty-pattern
 test.afterEach(({}, testInfo) => {
   if (testInfo.status === testInfo.expectedStatus) return;
   const name = testInfo.title.split(" ")[0];
   capture(`falha-${name}`);
-  const lines = adb("logcat", "-d", "-v", "time").toString().split("
-");
-  writeFileSync(`${SCREENSHOTS}/falha-${name}.log`, lines.filter((line) => /Capacitor|Console|AndroidRuntime|LocalNotif/.test(line)).join("
-"));
+  const lines = adb("logcat", "-d", "-v", "time").toString().split("\n");
+  writeFileSync(`${SCREENSHOTS}/falha-${name}.log`, lines.filter((line) => /Capacitor|Console|AndroidRuntime|LocalNotif/.test(line)).join("\n"));
 });
 
 test.afterAll(async () => {
