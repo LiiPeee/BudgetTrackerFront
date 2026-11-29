@@ -6,6 +6,9 @@ test.describe("sem conexão", () => {
     void signedIn;
     await goTo(page, "Orçamentos");
     const banner = page.getByRole("status").filter({ hasText: "Sem conexão com a internet" });
+    // Sem rede a web não baixa o código de uma tela nova: ela precisa estar carregada antes.
+    await expect(page.getByRole("button", { name: "Próximo mês" })).toBeVisible();
+    await page.waitForLoadState("networkidle");
 
     await context.setOffline(true);
     await expect(banner).toBeVisible();
