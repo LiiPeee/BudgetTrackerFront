@@ -129,7 +129,8 @@
       "resetCode": "Could not validate the entered code.",
       "verifyEmail": "Could not verify the entered code.",
       "newPassword": "Could not reset your password. Please try the process again."
-    }
+    },
+    "continueWithGoogle": "Continue with Google"
   },
   "dashboard": {
     "title": "Dashboard",

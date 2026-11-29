@@ -129,7 +129,8 @@
       "resetCode": "Não foi possível validar o código informado.",
       "verifyEmail": "Não foi possível verificar o código informado.",
       "newPassword": "Não foi possível redefinir sua senha. Tente o processo novamente."
-    }
+    },
+    "continueWithGoogle": "Continuar com Google"
   },
   "dashboard": {
     "title": "Dashboard",

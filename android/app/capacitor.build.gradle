@@ -17,6 +17,7 @@ dependencies {
     implementation project(':capacitor-network')
     implementation project(':capacitor-privacy-screen')
     implementation project(':capacitor-share')
+    implementation project(':capgo-capacitor-social-login')
 
 }
 

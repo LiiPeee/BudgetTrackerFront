@@ -129,7 +129,8 @@
       "resetCode": "No fue posible validar el código ingresado.",
       "verifyEmail": "No fue posible verificar el código ingresado.",
       "newPassword": "No fue posible restablecer tu contraseña. Inténtalo de nuevo."
-    }
+    },
+    "continueWithGoogle": "Continuar con Google"
   },
   "dashboard": {
     "title": "Panel",
