@@ -5,6 +5,10 @@ const config: CapacitorConfig = {
   appId: "app.budgettracker.mobile",
   appName: "Controle Financeiro",
   webDir: "dist",
+  plugins: {
+    // Só o Google vai para dentro do pacote.
+    SocialLogin: { providers: { google: true, facebook: false, apple: false, twitter: false } },
+  },
   android: {
     // Só HTTPS: o app não fala com servidores sem criptografia.
     allowMixedContent: false,
