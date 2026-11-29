@@ -40,6 +40,18 @@ export async function setSwitch(page: Page, toggle: Locator, on: boolean) {
   }).toPass({ timeout: 30_000 });
 }
 
+/**
+ * Primeiro toque numa tela recém-carregada: a WebView às vezes o descarta (ver setSwitch). Só toca
+ * de novo se o que se esperava não apareceu.
+ */
+export async function tapToShow(page: Page, target: Locator, appears: Locator) {
+  await settled(page);
+  await expect(async () => {
+    if (!(await appears.isVisible())) await target.click();
+    await expect(appears).toBeVisible({ timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
+}
+
 /** Instala o APK do zero e conecta ao aparelho. */
 export async function connect(): Promise<AndroidDevice> {
   // O emulador do CI é lento, e o aviso "app não responde" de outros apps ficaria na frente do
