@@ -94,14 +94,13 @@ test("teclado: o campo em que se digita continua visível", async () => {
   await open(page, "/transactions-list");
   await tapToShow(page, page.getByRole("button", { name: "Nova Transação" }), dialog(page, "Nova Transação"));
   const field = dialog(page, "Nova Transação").getByLabel("Sub Categoria", { exact: true });
-  const fullHeight = await page.evaluate(() => window.visualViewport!.height);
-
   await field.scrollIntoViewIfNeeded();
   await field.click();
   await expect.poll(() => shell("dumpsys input_method")).toContain("mInputShown=true");
 
-  // A área visível encolhe para o teclado, e o campo fica dentro dela.
-  await expect.poll(() => page.evaluate(() => window.visualViewport!.height)).toBeLessThan(fullHeight - 100);
+  // A área visível é bem menor que a tela (o teclado ocupa o resto), e o campo fica dentro dela.
+  // O formulário já abre com o teclado, então a comparação é com a altura da tela.
+  await expect.poll(() => page.evaluate(() => window.screen.height - window.visualViewport!.height)).toBeGreaterThan(200);
   await expect
     .poll(() =>
       field.evaluate((input) => {
