@@ -165,15 +165,39 @@ test("E23 lembrete agendado no sistema para a conta a pagar; desligando, some", 
       return (await plugins.LocalNotifications.getPending()).notifications.map((notification) => notification.body);
     });
 
-  adb("logcat", "-c");
-  await toggle.click();
-  await expect(toggle).toBeChecked();
-  await expect.poll(scheduled).toContain("Aluguel");
-  expect(shell("dumpsys alarm")).toContain(APP);
-  await screenshot(page, "6-lembretes");
+  const errors: string[] = [];
+  page.on("console", (message) => errors.push(`${message.type()}: ${message.text()}`.slice(0, 200)));
+  page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
+  // O que o app via quando o botão não ligou.
+  const state = () =>
+    page.evaluate(() => ({
+      stored: localStorage.getItem("dueReminders"),
+      switches: Array.from(document.querySelectorAll('[role="switch"]'), (el) => `${el.id}=${el.getAttribute("aria-checked")}`),
+      alert: document.querySelector('[role="alert"]')?.textContent ?? null,
+      path: location.pathname,
+    }));
 
-  await toggle.click();
-  await expect.poll(scheduled).toEqual([]);
+  adb("logcat", "-c");
+  // Várias rodadas: a falha é intermitente.
+  for (let round = 1; round <= 6; round++) {
+    if (round > 1) await page.goto("https://localhost/account");
+    await toggle.click();
+    await expect(toggle)
+      .toBeChecked({ timeout: 10_000 })
+      .catch(async (error) => {
+        console.log(`rodada ${round}`, JSON.stringify(await state()), JSON.stringify(errors.slice(-15)));
+        throw error;
+      });
+    await expect.poll(scheduled).toContain("Aluguel");
+    if (round === 1) {
+      expect(shell("dumpsys alarm")).toContain(APP);
+      await screenshot(page, "6-lembretes");
+    }
+
+    await toggle.click();
+    await expect(toggle).not.toBeChecked();
+    await expect.poll(scheduled).toEqual([]);
+  }
 });
 
 test("E19 modo avião mostra o aviso, que some quando a rede volta", async () => {
