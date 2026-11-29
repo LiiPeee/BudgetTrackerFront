@@ -30,13 +30,11 @@ export default function NewPassword() {
 
   return (
     <div className="page-shell relative min-h-screen flex items-center justify-center px-4 py-10 overflow-hidden">
-      <div className="pointer-events-none absolute -top-24 -left-20 h-72 w-72 rounded-full bg-primary/25 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -right-20 h-72 w-72 rounded-full bg-secondary/25 blur-3xl" />
 
-      <Card className="w-full max-w-md border-glass bg-card/80 shadow-strong reveal-up">
+      <Card className="w-full max-w-md border-border bg-card">
         <CardHeader className="text-center space-y-2">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-hero flex items-center justify-center mb-4">
-            <LockKeyhole className="text-white w-8 h-8" />
+          <div className="w-16 h-16 mx-auto rounded-lg bg-primary text-primary-foreground flex items-center justify-center mb-4">
+            <LockKeyhole className="w-8 h-8" />
           </div>
           <CardTitle className="text-2xl">{t("newPasswordTitle")}</CardTitle>
           <CardDescription>{t("newPasswordDescription")}</CardDescription>

@@ -5,16 +5,17 @@
     "logout": "Sair",
     "loggingOut": "Saindo...",
     "language": "Idioma",
-    "openMenu": "Abrir menu de navegação",
     "nav": {
-      "dashboard": "Dashboard",
+      "dashboard": "Início",
       "transactions": "Transações",
       "contacts": "Contatos",
       "budgets": "Orçamentos",
       "portfolio": "Carteira",
       "reports": "Relatórios",
       "account": "Minha conta",
-      "quickAccess": "Acesso rápido"
+      "quickAccess": "Acesso rápido",
+      "more": "Mais",
+      "moreDescription": "Demais telas, idioma, tema e saída"
     },
     "loadingData": "Carregando dados...",
     "loadErrorTitle": "Não foi possível carregar",
@@ -135,7 +136,7 @@
     "continueWithGoogle": "Continuar com Google"
   },
   "dashboard": {
-    "title": "Dashboard",
+    "title": "Início",
     "subtitle": "Visão geral das suas finanças em tempo real",
     "income": "Receitas",
     "expenses": "Despesas",
@@ -151,7 +152,10 @@
     "viewBudgets": "Ver orçamentos",
     "summaryError": "Não foi possível carregar os totais do mês.",
     "expenseChartError": "Não foi possível carregar os gastos por categoria.",
-    "incomeChartError": "Não foi possível carregar as receitas por categoria."
+    "incomeChartError": "Não foi possível carregar as receitas por categoria.",
+    "toPay": "A pagar",
+    "nothingToPay": "Nada em aberto neste mês.",
+    "seeAll": "Ver todas"
   },
   "contacts": {
     "pageTitle": "Contatos",
@@ -404,7 +408,9 @@
     "installmentTotal": "Total: {{installments}} parcelas de {{amount}} = {{total}}",
     "fieldFirstInstallment": "Primeira parcela",
     "firstInstallmentCurrent": "Neste mês ({{month}})",
-    "firstInstallmentNext": "No próximo mês ({{month}})"
+    "firstInstallmentNext": "No próximo mês ({{month}})",
+    "statusOpen": "em aberto",
+    "statusPaid": "pago"
   },
   "validation": {
     "emailInvalid": "Email inválido",

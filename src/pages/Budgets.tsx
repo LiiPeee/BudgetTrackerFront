@@ -6,7 +6,7 @@ import { Header } from "@/components/layout/Header";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ErrorStateCard } from "@/components/ui/async-state";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RefreshAllButton } from "@/components/ui/RefreshAll";
@@ -16,7 +16,7 @@ import { toCategoryKey } from "@/helper/category";
 import { useMonthNavigation } from "@/hooks/use-month-navigation";
 import { useBudgetFilters } from "@/hooks/budget/use-budget-filters";
 import { useBudgetLimits } from "@/hooks/budget/use-budget-limits";
-import { Filter, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useProductTour } from "@/hooks/use-product-tour";
 import { useTranslation } from "react-i18next";
 
@@ -49,10 +49,9 @@ const Budgets = () => {
     <div className="page-shell">
       <Header />
 
-      <main className="container mx-auto px-4 py-8 lg:py-10">
+      <main className="mx-auto w-full max-w-7xl px-4 py-5 md:px-8 md:py-6">
         <PageHeader
           title={t("pageTitle")}
-          subtitle={t("pageSubtitle")}
           action={
             <div data-tour="new-budget">
               <BudgetFormDialog
@@ -74,14 +73,8 @@ const Budgets = () => {
 
         <BudgetAlertsBanner budgets={budgets} />
 
-        <Card className="mb-6 rounded-2xl">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Filter className="h-4 w-4" />
-              {t("filters")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,260px)_auto]">
+        <Card className="mb-4">
+          <CardContent className="grid gap-3 pt-4 md:pt-5 md:grid-cols-[minmax(0,1fr)_minmax(0,260px)_auto]">
             <div className="space-y-2">
               <Label htmlFor="budget-search-name">{t("filterByName")}</Label>
               <div className="relative">
@@ -94,7 +87,6 @@ const Budgets = () => {
                   className="pl-9"
                 />
               </div>
-              <p className="text-xs text-muted-foreground">{t("searchHint")}</p>
             </div>
 
             <div className="space-y-2">
@@ -112,14 +104,13 @@ const Budgets = () => {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">{t("categoryHint")}</p>
             </div>
 
             <div className="flex items-end">
               <Button
                 type="button"
                 variant="outline"
-                className="rounded-xl"
+                className="rounded-lg"
                 onClick={clearFilters}
                 disabled={!filterName && filterCategory === "all"}
               >

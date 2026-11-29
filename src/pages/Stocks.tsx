@@ -72,10 +72,9 @@ const Stocks = () => {
     <div className="page-shell">
       <Header />
 
-      <main className="container mx-auto px-4 py-8 lg:py-10">
+      <main className="mx-auto w-full max-w-7xl px-4 py-5 md:px-8 md:py-6">
         <PageHeader
           title={t("pageTitle")}
-          subtitle={t("pageSubtitle")}
           action={
             <div data-tour="new-asset">
               <StockFormDialog open={isDialogOpen} onOpenChange={onOpenChange} onSubmit={submitStock} />
@@ -85,7 +84,7 @@ const Stocks = () => {
 
         <div className="mb-6 flex flex-wrap items-center gap-2">
           <RefreshAllButton isRefreshing={isLoading || isRefreshing || isLoadingAllocation} onRefresh={handleRefresh} />
-          <HideValuesToggle className="rounded-xl border border-glass bg-card/70" />
+          <HideValuesToggle className="rounded-lg border border-border bg-card" />
 
           <div className="ml-auto flex items-center gap-2">
             <label htmlFor="currentCdiRate" className="text-sm text-muted-foreground">
@@ -94,7 +93,7 @@ const Stocks = () => {
             <div className="relative w-24">
               <Input
                 id="currentCdiRate" inputMode="decimal"
-                className="pr-7 rounded-xl border-glass bg-card/70"
+                className="pr-7 rounded-lg border-border bg-card"
                 value={cdiRateInput}
                 onChange={(e) => setCdiRateInput(e.target.value)}
                 title={t("currentCdiRateHint")}
@@ -105,7 +104,7 @@ const Stocks = () => {
         </div>
 
         <div data-tour="allocation-chart" className="grid gap-6 md:grid-cols-2 mb-6">
-          <Card className="surface-card rounded-2xl">
+          <Card className="surface-card rounded-lg">
             <CardHeader>
               <CardTitle className="text-base font-semibold">{t("rendaVariavelTitle")}</CardTitle>
             </CardHeader>
@@ -120,7 +119,7 @@ const Stocks = () => {
             </CardContent>
           </Card>
 
-          <Card className="surface-card rounded-2xl">
+          <Card className="surface-card rounded-lg">
             <CardHeader>
               <CardTitle className="text-base font-semibold">{t("rendaFixaTitle")}</CardTitle>
             </CardHeader>
@@ -136,7 +135,7 @@ const Stocks = () => {
           </Card>
         </div>
 
-        <Card className="surface-card rounded-2xl mb-6">
+        <Card className="surface-card rounded-lg mb-6">
           <CardHeader>
             <CardTitle className="text-base font-semibold">{t("overviewTitle")}</CardTitle>
           </CardHeader>

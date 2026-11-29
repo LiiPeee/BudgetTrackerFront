@@ -47,13 +47,13 @@ export function BudgetFormDialog({ open, onOpenChange, onSubmit, categoryOptions
     <>
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogTrigger asChild>
-          <Button className="gap-2 rounded-xl">
+          <Button className="gap-2 rounded-lg">
             <Plus className="h-4 w-4" />
             {t("newBudget")}
           </Button>
         </DialogTrigger>
 
-        <DialogContent className="border-glass bg-card/90 backdrop-blur-md sm:max-w-[520px]">
+        <DialogContent className="border-border bg-card sm:max-w-[520px]">
           <DialogHeader>
             <DialogTitle>{t("newBudget")}</DialogTitle>
             <DialogDescription>{t("formDescription")}</DialogDescription>
@@ -117,7 +117,7 @@ export function BudgetFormDialog({ open, onOpenChange, onSubmit, categoryOptions
 
               <FormTextField control={form.control} name="limitAmount" label={t("limit")} type="number" min="0" step="0.01" placeholder={t("limitPlaceholder")} />
 
-              <LoadingButton type="submit" className="w-full rounded-xl" isLoading={isSubmitting} loadingText={t("saving")}>
+              <LoadingButton type="submit" className="w-full rounded-lg" isLoading={isSubmitting} loadingText={t("saving")}>
                 {t("create")}
               </LoadingButton>
             </form>

@@ -25,7 +25,7 @@ test.describe("autenticação", () => {
     await expect(page).toHaveURL(/\/auth$/);
 
     await signIn(page, account);
-    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Início" })).toBeVisible();
   });
 
   test("E02 senha errada mostra mensagem clara e, após o limite, a conta é bloqueada", async ({ page, account }) => {
@@ -70,7 +70,7 @@ test.describe("autenticação", () => {
     await expect(notice(page, "Email ou senha incorretos.")).toBeVisible();
 
     await signIn(page, { email: account.email, password: newPassword });
-    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Início" })).toBeVisible();
   });
 
   test("E04 sai da conta A e entra na B: nenhum dado de A aparece", async ({ page, context, request, account: accountA, api: apiA }) => {

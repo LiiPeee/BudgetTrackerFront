@@ -16,7 +16,7 @@ export function OfflineBanner() {
     // o cabeçalho e, sem rede, não dava para abrir o menu.
     <div
       role="status"
-      className="pointer-events-none fixed inset-x-3 bottom-[calc(4rem+var(--safe-bottom))] z-50 mx-auto flex max-w-md items-center justify-center gap-2 rounded-xl bg-destructive px-4 py-3 text-center text-sm font-medium text-destructive-foreground shadow-lg md:bottom-4"
+      className="pointer-events-none fixed inset-x-3 bottom-[calc(4rem+var(--safe-bottom))] z-50 mx-auto flex max-w-md items-center justify-center gap-2 rounded-lg bg-destructive px-4 py-3 text-center text-sm font-medium text-destructive-foreground shadow-lg md:bottom-4"
     >
       <WifiOff className="h-4 w-4 shrink-0" />
       {t("offlineBanner")}

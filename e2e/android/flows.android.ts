@@ -1,7 +1,7 @@
 // As funções do dia a dia, no app de verdade: lançar, editar, contatos, preferências, contas.
 import { type AndroidDevice, expect, type Page, test } from "@playwright/test";
 import { type Account, AccountApi, accountIdFromToken, createVerifiedAccount, newAccount, signInByApi, signUpByApi, waitForEmail } from "../support/api";
-import { choose, dataRows, dialog, fillTransactionForm } from "../support/ui";
+import { choose, dataRows, dialog, fillTransactionForm, showRowActions } from "../support/ui";
 import { APP, closeApp, connect, keepEvidence, launch, open, preparePreferences, screenPixel, screenshot, settled, shell, signIn, tapToShow } from "./device";
 
 let device: AndroidDevice;
@@ -55,6 +55,7 @@ test("E06 lança, marca como pago, edita e exclui uma transação", async () => 
 
   const created = row(page, "Pão e leite");
   await expect(created).toContainText("120,00");
+  await showRowActions(created);
   await created.getByRole("button", { name: "Marcar como pago" }).click();
   await expect(created.getByRole("button", { name: "Marcar como não pago" })).toBeVisible();
 
@@ -147,7 +148,13 @@ test("E13 tema e valores escondidos continuam depois de fechar o app; escondidos
   await open(page, "/dashboard");
   expect(appWindow()).not.toMatch(/\bSECURE\b/);
 
-  await tapToShow(page, page.getByRole("button", { name: "Ativar tema escuro" }), page.getByRole("button", { name: "Ativar tema claro" }));
+  // Tema e idioma ficam em "Mais".
+  const more = page.getByRole("button", { name: "Mais", exact: true });
+  await tapToShow(page, more, page.getByRole("button", { name: "Ativar tema escuro" }));
+  await page.getByRole("button", { name: "Ativar tema escuro" }).click();
+  await expect(page.getByRole("button", { name: "Ativar tema claro" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Ocultar valores" }).click();
   await expect.poll(appWindow).toMatch(/\bSECURE\b/);
 
@@ -165,7 +172,9 @@ test("E13 tema e valores escondidos continuam depois de fechar o app; escondidos
   // O fundo atrás do relógio acompanha o tema (no meio da barra, longe dos ícones).
   const brightness = () => screenPixel(540, 40).reduce((sum, value) => sum + value, 0) / 3;
   await expect.poll(brightness).toBeLessThan(90);
+  await more.click();
   await page.getByRole("button", { name: "Ativar tema claro" }).click();
+  await page.keyboard.press("Escape");
   await expect.poll(brightness).toBeGreaterThan(200);
 });
 
@@ -175,11 +184,11 @@ test("E04 sair de uma conta e entrar em outra não mostra os dados da primeira",
   await expect(row(page, "Mercado")).toBeVisible();
 
   const signOut = page.getByRole("button", { name: "Sair" });
-  await tapToShow(page, page.getByRole("button", { name: "Abrir menu de navegação" }), signOut);
+  await tapToShow(page, page.getByRole("button", { name: "Mais", exact: true }), signOut);
   await signOut.click();
   await signIn(page, second);
 
-  await page.getByRole("button", { name: "Abrir menu de navegação" }).click();
+  await page.getByRole("button", { name: "Mais", exact: true }).click();
   await page.getByRole("navigation").getByRole("link", { name: "Contatos", exact: true }).click();
   await expect(page.getByText("Nenhum contato cadastrado")).toBeVisible();
   await expect(page.getByText("Mercado", { exact: true })).toHaveCount(0);

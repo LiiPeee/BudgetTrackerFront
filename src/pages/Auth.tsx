@@ -7,6 +7,7 @@ import { PasswordField } from "@/components/ui/password-field";
 import { PasswordStrengthIndicator } from "@/components/ui/password-strength";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { loginSchema, type SignInRequest, type SignUpRequest, signUpSchema } from "@/helper/auth";
+import { BrandMark } from "@/components/layout/Brand";
 import { useAuthForm } from "@/hooks/auth/use-auth-form";
 import { useToast } from "@/hooks/use-toast";
 import { platform } from "@/platform";
@@ -39,7 +40,7 @@ function NativeGoogleButton({ onCredential, onError }: { onCredential: (idToken:
   };
 
   return (
-    <Button type="button" variant="outline" className="w-full rounded-xl" disabled={isOpening} onClick={() => void signIn()}>
+    <Button type="button" variant="outline" className="w-full rounded-lg" disabled={isOpening} onClick={() => void signIn()}>
       {t("continueWithGoogle")}
     </Button>
   );
@@ -99,20 +100,16 @@ export default function Auth() {
 
   return (
     <div className="page-shell relative min-h-screen flex items-center justify-center px-4 py-10 overflow-hidden">
-      <div className="pointer-events-none absolute -top-24 -left-20 h-72 w-72 rounded-full bg-primary/25 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -right-20 h-72 w-72 rounded-full bg-secondary/25 blur-3xl" />
 
-      <Card className="w-full max-w-md border-glass bg-card/80 shadow-strong">
+      <Card className="w-full max-w-md border-border bg-card">
         <CardHeader className="text-center space-y-3">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-hero flex items-center justify-center mb-3 shadow-medium">
-            <span className="text-white font-bold text-2xl">F</span>
-          </div>
+          <BrandMark className="mx-auto h-12 w-12" />
           <CardTitle className="text-3xl">{t("welcome")}</CardTitle>
           <CardDescription className="text-sm">{t("welcomeSubtitle")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <Tabs defaultValue="login" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 rounded-xl bg-muted/70 p-1">
+            <TabsList className="grid w-full grid-cols-2 rounded-lg bg-muted/70 p-1">
               <TabsTrigger value="login">{t("tabLogin")}</TabsTrigger>
               <TabsTrigger value="signup">{t("tabSignup")}</TabsTrigger>
             </TabsList>
@@ -124,7 +121,7 @@ export default function Auth() {
 
                   <PasswordField control={loginForm.control} name="password" label={t("password")} placeholder={t("passwordPlaceholder")} />
 
-                  <LoadingButton type="submit" className="w-full rounded-xl" isLoading={loginForm.formState.isSubmitting} loadingText={t("signingIn")}>
+                  <LoadingButton type="submit" className="w-full rounded-lg" isLoading={loginForm.formState.isSubmitting} loadingText={t("signingIn")}>
                     {t("signIn")}
                   </LoadingButton>
                   <div className="text-center">
@@ -148,7 +145,7 @@ export default function Auth() {
                     <PasswordStrengthIndicator password={signupPassword} />
                   </PasswordField>
 
-                  <LoadingButton type="submit" className="w-full rounded-xl" isLoading={signupForm.formState.isSubmitting} loadingText={t("signingUp")}>
+                  <LoadingButton type="submit" className="w-full rounded-lg" isLoading={signupForm.formState.isSubmitting} loadingText={t("signingUp")}>
                     {t("signUp")}
                   </LoadingButton>
                 </form>

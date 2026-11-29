@@ -31,10 +31,9 @@ const Contacts = () => {
     <div className="page-shell">
       <Header />
 
-      <main className="container mx-auto px-4 py-8 lg:py-10">
+      <main className="mx-auto w-full max-w-7xl px-4 py-5 md:px-8 md:py-6">
         <PageHeader
           title={t("pageTitle")}
-          subtitle={t("pageSubtitle")}
           action={
             <ContactFormDialog
               editingContact={editingContact}
@@ -47,7 +46,7 @@ const Contacts = () => {
         />
 
         <RefreshAllButton isRefreshing={isRefreshing} onRefresh={getAllContact} />
-        <Card className="rounded-2xl reveal-up stagger-2">
+        <Card className="rounded-lg">
           <CardHeader>
             <CardTitle>{t("listTitle")}</CardTitle>
           </CardHeader>
@@ -77,7 +76,7 @@ const Contacts = () => {
                     </TableRow>
                   ) : (
                     contacts.map((contact) => (
-                      <TableRow key={contact.id ?? contact.email ?? contact.name} role="row" className={cn("table-row-lift", stackedTable.row)}>
+                      <TableRow key={contact.id ?? contact.email ?? contact.name} role="row" className={cn("", stackedTable.row)}>
                         <TableCell role="cell" data-label={t("colName")} className={cn(stackedTable.cell, "col-span-2 break-words font-medium")}>{contact.name}</TableCell>
                         <TableCell role="cell" data-label={t("colEmail")} className={cn(stackedTable.cell, "col-span-2 break-all md:break-normal")}>{contact.email}</TableCell>
                         <TableCell role="cell" data-label={t("colPhone")} className={cn(stackedTable.cell, "whitespace-nowrap")}>{maskPhone(contact.phone ?? "")}</TableCell>
@@ -86,7 +85,7 @@ const Contacts = () => {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="rounded-full hover:scale-105 transition-transform"
+                              className="rounded-full"
                               aria-label={t("editAria")}
                               onClick={() => handleEdit(contact)}
                             >

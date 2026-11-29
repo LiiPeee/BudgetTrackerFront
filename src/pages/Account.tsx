@@ -57,14 +57,14 @@ export default function Account() {
   return (
     <div className="page-shell min-h-screen">
       <Header />
-      <main className="container mx-auto px-4 py-8 max-w-xl space-y-6">
+      <main className="mx-auto w-full max-w-xl space-y-5 px-4 py-5 md:py-6">
         <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
 
         <AppLockCard />
 
         <RemindersCard />
 
-        <Card className="surface-card rounded-2xl border-destructive/40">
+        <Card className="surface-card rounded-lg border-destructive/40">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-destructive">
               <TriangleAlert className="w-5 h-5" />

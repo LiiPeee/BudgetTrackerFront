@@ -57,12 +57,12 @@ export function ContactFormDialog({ editingContact, isDialogOpen, onOpenChange, 
     <>
       <Dialog open={isDialogOpen} onOpenChange={handleOpenChange}>
         <DialogTrigger asChild>
-          <Button className="gap-2 rounded-xl">
+          <Button className="gap-2 rounded-lg">
             <Plus className="w-4 h-4" />
             {t("newContact")}
           </Button>
         </DialogTrigger>
-        <DialogContent className="border-glass bg-card/90 backdrop-blur-md sm:max-w-[560px] flex flex-col max-h-[90vh] overflow-hidden">
+        <DialogContent className="border-border bg-card sm:max-w-[560px] flex flex-col max-h-[90vh] overflow-hidden">
           <DialogHeader>
             <DialogTitle>{editingContact ? t("editContact") : t("newContact")}</DialogTitle>
           </DialogHeader>
@@ -116,7 +116,7 @@ export function ContactFormDialog({ editingContact, isDialogOpen, onOpenChange, 
                   )}
                 />
               </div>
-              <LoadingButton type="submit" className="w-full rounded-xl mt-4" isLoading={isSubmitting} loadingText={t("saving")}>
+              <LoadingButton type="submit" className="w-full rounded-lg mt-4" isLoading={isSubmitting} loadingText={t("saving")}>
                 {editingContact ? t("update") : t("create")}
               </LoadingButton>
             </form>
