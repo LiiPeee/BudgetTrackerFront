@@ -27,6 +27,8 @@ jobs:
       VITE_API_URL: ${{ vars.MOBILE_API_URL || 'https://budgettracker-kso8.onrender.com/api' }}
       # Client ID **da Web** do Google; vazio esconde o botão "Entrar com Google" no app.
       VITE_CLIENT_ID: ${{ vars.MOBILE_GOOGLE_CLIENT_ID }}
+      # Site cujos links de e-mail abrem o app.
+      VITE_APP_LINK_HOST: ${{ vars.MOBILE_APP_LINK_HOST || 'expense-tracker-v2-front.vercel.app' }}
       APP_VERSION_NAME: ${{ inputs.version_name || '0.0.0' }}
       # A Play Store exige um número que só cresce.
       APP_VERSION_CODE: ${{ github.run_number }}

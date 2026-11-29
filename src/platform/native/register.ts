@@ -1,6 +1,7 @@
 import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { setPlatformAdapters } from "@/platform";
+import { listenForAppLinks } from "@/platform/native/app-links";
 import { handleBackButton } from "@/platform/native/back-button";
 import { syncSystemBarsWithTheme } from "@/platform/native/system-bars";
 import { DeviceBiometrics } from "@/platform/native/device-biometrics";
@@ -28,6 +29,7 @@ export function registerNativeAdapters(): void {
   });
 
   syncSystemBarsWithTheme();
+  listenForAppLinks(import.meta.env.VITE_APP_LINK_HOST as string | undefined);
 
   void App.addListener("backButton", ({ canGoBack }) => handleBackButton(canGoBack, () => void App.exitApp()));
 }

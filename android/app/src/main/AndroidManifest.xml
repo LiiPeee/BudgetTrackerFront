@@ -23,6 +23,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Link do e-mail de confirmação. O Android só abre direto no app depois que o site
+                 publicar /.well-known/assetlinks.json (docs/android-release.md). -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="${appLinkHost}" android:pathPrefix="/verify-email/" />
+            </intent-filter>
+
         </activity>
 
         <provider
