@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: Versão mostrada ao usuário (ex.: 1.0.0)
+        description: "Versão mostrada ao usuário (ex.: 1.0.0)"
         required: true
         default: "1.0.0"
   # Mudou o empacotamento: confere que o release ainda monta e assina, com uma chave descartável.
