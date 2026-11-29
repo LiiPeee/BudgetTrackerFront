@@ -52,6 +52,13 @@ describe("tabela de transações no computador", () => {
     expect(cell("status")).toHaveTextContent("pago");
   });
 
+  it("a paginação fala o idioma da tela", () => {
+    renderTable();
+
+    expect(screen.getByRole("link", { name: "Página anterior" })).toHaveTextContent("Anterior");
+    expect(screen.getByRole("link", { name: "Próxima página" })).toHaveTextContent("Próxima");
+  });
+
   it("tem as três ações em cada linha", () => {
     const { row } = renderTable();
 

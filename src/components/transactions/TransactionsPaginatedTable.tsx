@@ -1,7 +1,7 @@
 import { CategoryIcon } from "@/components/category/CategoryIcon";
 import { RowActions, SignedAmount, type TransactionActions } from "@/components/transactions/transaction-parts";
 import { TableLoadingState } from "@/components/ui/async-state";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getCategoryLabel } from "@/helper/category";
@@ -47,13 +47,7 @@ export function TransactionsPaginatedTable({
 
   return (
     <Card className="overflow-hidden">
-      <CardHeader className="pb-3">
-        <CardTitle>
-          {t("tableTitle")} ({totalRecords})
-        </CardTitle>
-      </CardHeader>
-
-      <CardContent className="px-0 pb-0 [&>div:first-child]:rounded-none [&>div:first-child]:border-x-0 [&>div:first-child]:border-b-0 md:px-0 md:pb-0">
+      <CardContent className="p-0 [&>div:first-child]:rounded-none [&>div:first-child]:border-0 md:p-0">
         {isLoading && transactions.length === 0 ? (
           <TableLoadingState columns={COLUMNS.length} rows={8} />
         ) : (
