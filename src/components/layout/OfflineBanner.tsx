@@ -12,9 +12,11 @@ export function OfflineBanner() {
   if (online) return null;
 
   return (
+    // Informa sem atrapalhar: fica acima da navegação inferior e deixa o toque passar. No topo, cobria
+    // o cabeçalho e, sem rede, não dava para abrir o menu.
     <div
       role="status"
-      className="fixed inset-x-0 top-[var(--safe-top)] z-50 flex items-center justify-center gap-2 bg-destructive px-4 py-3 text-center text-sm font-medium text-destructive-foreground"
+      className="pointer-events-none fixed inset-x-3 bottom-[calc(4rem+var(--safe-bottom))] z-50 mx-auto flex max-w-md items-center justify-center gap-2 rounded-xl bg-destructive px-4 py-3 text-center text-sm font-medium text-destructive-foreground shadow-lg md:bottom-4"
     >
       <WifiOff className="h-4 w-4 shrink-0" />
       {t("offlineBanner")}
