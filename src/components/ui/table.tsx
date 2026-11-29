@@ -3,7 +3,7 @@ import * as React from "react";
 import { cn } from "@/helper/utils";
 
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-auto rounded-xl border border-glass bg-card/70 backdrop-blur-sm">
+  <div className="relative w-full overflow-auto rounded-md border border-border bg-card">
     <table ref={ref} className={cn("w-full caption-bottom text-sm", className)} {...props} />
   </div>
 ));
@@ -67,8 +67,9 @@ export const stackedTable = {
   table: "block md:table",
   header: "hidden md:table-header-group",
   body: "block md:table-row-group",
-  row: "grid grid-cols-2 gap-x-3 gap-y-2 p-3 md:table-row md:p-0",
+  row: "block space-y-1 px-4 py-3 md:table-row md:space-y-0 md:p-0",
   fullRow: "block md:table-row",
-  cell: "block p-1 md:table-cell md:p-4 before:block before:text-xs before:font-normal before:text-muted-foreground before:content-[attr(data-label)] md:before:content-none",
+  // No celular, nome da coluna à esquerda e valor ao lado, em uma linha por dado.
+  cell: "block break-words text-sm md:table-cell md:p-4 p-0 before:float-left before:w-28 before:text-xs before:font-normal before:leading-5 before:text-muted-foreground before:content-[attr(data-label)] after:block after:clear-both after:content-[''] md:before:content-none md:after:content-none",
   fullCell: "block md:table-cell",
 } as const;

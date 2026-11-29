@@ -98,7 +98,7 @@ export function BudgetsPaginatedTable({
   const { t, i18n } = useTranslation("budgets");
   const monthLabels = getMonthNames(i18n.language);
   return (
-    <Card className="surface-card rounded-2xl reveal-up stagger-2">
+    <Card className="surface-card rounded-lg">
       <CardHeader>
         <CardTitle>{t("tableTitle")} ({totalRecords})</CardTitle>
       </CardHeader>
@@ -132,7 +132,7 @@ export function BudgetsPaginatedTable({
                 </TableRow>
               ) : (
                 budgets.map((budget) => (
-                  <TableRow role="row" key={`${budget.id ?? getBudgetCategoryName(budget)}-${budget.month}-${budget.year}`} className={`table-row-lift ${stackedTable.row}`}>
+                  <TableRow role="row" key={`${budget.id ?? getBudgetCategoryName(budget)}-${budget.month}-${budget.year}`} className={`${stackedTable.row}`}>
                     <TableCell role="cell" data-label={t("category")} className={`font-medium ${stackedTable.cell}`}>{getBudgetCategoryLabel(budget, t("noCategory"))}</TableCell>
                     <TableCell role="cell" data-label={t("colPeriod")} className={`text-muted-foreground ${stackedTable.cell}`}>{`${monthLabels[budget.month - 1] ?? budget.month}/${budget.year}`}</TableCell>
                     <TableCell role="cell" data-label={t("limit")} className={`md:text-right font-semibold tabular-nums ${stackedTable.cell}`}>{formatBRL(Number(budget.limitAmount) || 0)}</TableCell>
@@ -162,6 +162,7 @@ export function BudgetsPaginatedTable({
               <PaginationItem>
                 <PaginationPrevious
                   href="#"
+                  aria-disabled={currentPage === 1}
                   className={currentPage === 1 ? "pointer-events-none opacity-50" : undefined}
                   onClick={(event) => {
                     event.preventDefault();
@@ -188,6 +189,7 @@ export function BudgetsPaginatedTable({
               <PaginationItem>
                 <PaginationNext
                   href="#"
+                  aria-disabled={currentPage === totalPages}
                   className={currentPage === totalPages ? "pointer-events-none opacity-50" : undefined}
                   onClick={(event) => {
                     event.preventDefault();

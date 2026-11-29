@@ -18,7 +18,7 @@ describe("barras do sistema", () => {
 
     root.classList.add("dark");
     await vi.waitFor(() => expect(SystemBars.setStyle).toHaveBeenLastCalledWith({ style: "DARK" }));
-    expect(background.set).toHaveBeenLastCalledWith({ color: "#141F38" });
+    expect(background.set).toHaveBeenLastCalledWith({ color: "#181B21" });
     observer.disconnect();
   });
 });

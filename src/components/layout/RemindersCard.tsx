@@ -23,7 +23,7 @@ export function RemindersCard() {
   };
 
   return (
-    <Card className="surface-card rounded-2xl">
+    <Card className="surface-card rounded-lg">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Bell className="h-5 w-5" />

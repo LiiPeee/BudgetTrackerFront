@@ -55,10 +55,10 @@ export function LockGate({ children }: { children: ReactNode }) {
     <main className="page-shell flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
       <Lock className="h-12 w-12 text-primary" />
       <h1 className="text-2xl font-bold text-foreground">{t("lockedTitle")}</h1>
-      <Button className="w-full max-w-xs rounded-xl" onClick={() => void unlock()}>
+      <Button className="w-full max-w-xs rounded-lg" onClick={() => void unlock()}>
         {t("unlock")}
       </Button>
-      <Button variant="ghost" className="w-full max-w-xs rounded-xl" onClick={() => void signInWithPassword()}>
+      <Button variant="ghost" className="w-full max-w-xs rounded-lg" onClick={() => void signInWithPassword()}>
         {t("usePassword")}
       </Button>
     </main>

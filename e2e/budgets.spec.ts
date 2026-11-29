@@ -48,7 +48,7 @@ test.describe("orçamentos", () => {
     await expect(alimentacao).toContainText("Acima do limite");
     await expect(page.getByRole("alert").filter({ hasText: "Atenção aos seus orçamentos" })).toContainText("1 acima do limite");
 
-    await goTo(page, "Dashboard");
+    await goTo(page, "Início");
     await expect(page.getByRole("alert").filter({ hasText: "Atenção aos orçamentos" })).toContainText("1 orçamento acima do limite neste mês.");
   });
 });

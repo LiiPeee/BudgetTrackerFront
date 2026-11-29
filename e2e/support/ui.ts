@@ -40,21 +40,38 @@ export async function attemptSignIn(page: Page, email: string, password: string)
   return response.status();
 }
 
-// Abaixo de 768 px (breakpoint "md") a navegação fica no menu lateral. Decidir pela largura, e não
-// por isVisible(), que responde na hora, antes de o cabeçalho aparecer.
+export const isCompact = (page: Page) => (page.viewportSize()?.width ?? 1280) < 768;
+
+// Abaixo de 768 px (breakpoint "md") o restante da navegação fica em "Mais". Decidir pela largura, e
+// não por isVisible(), que responde na hora, antes de a barra aparecer.
 export async function openMenuIfCollapsed(page: Page): Promise<void> {
-  if ((page.viewportSize()?.width ?? 1280) >= 768) return;
-  await page.getByRole("button", { name: "Abrir menu de navegação" }).click();
+  if (!isCompact(page)) return;
+  await page.getByRole("button", { name: /^(Mais|More|Más)$/ }).click();
 }
 
-/** Vai para uma área pelo menu do cabeçalho (ou pelo menu lateral, no celular). */
-export async function goTo(page: Page, section: "Dashboard" | "Transações" | "Contatos" | "Orçamentos" | "Carteira" | "Relatórios"): Promise<void> {
+export async function closeMenuIfCollapsed(page: Page): Promise<void> {
+  if (!isCompact(page)) return;
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+}
+
+/** No celular, as ações da transação aparecem ao tocar na linha. */
+export async function showRowActions(row: Locator): Promise<void> {
+  await expect(row).toBeVisible();
+  const toggle = row.locator("[data-row-toggle]");
+  if ((await toggle.count()) && (await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
+}
+
+/** Vai para uma área pela coluna lateral (ou pelo menu "Mais", no celular). */
+export async function goTo(page: Page, section: "Início" | "Minha conta" | "Transações" | "Contatos" | "Orçamentos" | "Carteira" | "Relatórios"): Promise<void> {
   await openMenuIfCollapsed(page);
   await page.getByRole("navigation").getByRole("link", { name: section, exact: true }).click();
 }
 
 export async function signOut(page: Page): Promise<void> {
+  // Idioma, tema e saída ficam em "Minha conta".
   await openMenuIfCollapsed(page);
+  await page.getByRole("navigation").getByRole("link", { name: "Minha conta", exact: true }).click();
   await page.getByRole("button", { name: "Sair" }).click();
   await expect(page).toHaveURL(/\/auth$/);
 }

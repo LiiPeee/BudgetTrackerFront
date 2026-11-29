@@ -1,8 +1,6 @@
 import { ErrorStateCard } from "@/components/ui/async-state";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useHideValues } from "@/contexts/hide-values-context";
-import { balanceTone, formatBRLMasked } from "@/helper/utils";
-import { TrendingDown, TrendingUp } from "lucide-react";
+import { cn, formatBRLMasked } from "@/helper/utils";
 import { useTranslation } from "react-i18next";
 
 type TransactionsSummaryCardsProps = {
@@ -13,49 +11,28 @@ type TransactionsSummaryCardsProps = {
   onRetry?: () => void;
 };
 
+/** Os três números do mês, sem caixas, acima da tabela do computador. */
 export function TransactionsSummaryCards({ incomeMonthTotal, expenseMonthTotal, economyMonthTotal, hasError, onRetry }: TransactionsSummaryCardsProps) {
   const { t } = useTranslation("transactions");
   const { isHidden } = useHideValues();
 
-  if (hasError) {
-    return <ErrorStateCard message={t("summaryError")} onRetry={onRetry} className="mb-8" />;
-  }
+  if (hasError) return <ErrorStateCard message={t("summaryError")} onRetry={onRetry} className="mb-5" />;
+
+  const short = economyMonthTotal < 0;
+  const figures = [
+    { key: "balance", label: t(short ? "shortfall" : "leftOver"), value: Math.abs(economyMonthTotal), tone: cn("font-semibold", short ? "text-destructive" : "text-success") },
+    { key: "income", label: t("received"), value: incomeMonthTotal, tone: "" },
+    { key: "expense", label: t("spent"), value: expenseMonthTotal, tone: "" },
+  ];
 
   return (
-    <div className="grid gap-6 md:grid-cols-3 mb-8">
-      <Card className="surface-card rounded-2xl">
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground">{t("income")}</CardTitle>
-          <TrendingUp className="w-4 h-4 text-success" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl lg:text-3xl font-bold text-success">{formatBRLMasked(incomeMonthTotal, isHidden)}</div>
-          <p className="text-xs text-muted-foreground mt-1">{t("incomeHint")}</p>
-        </CardContent>
-      </Card>
-
-      <Card className="surface-card rounded-2xl">
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground">{t("expenses")}</CardTitle>
-          <TrendingDown className="w-4 h-4 text-destructive" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl lg:text-3xl font-bold text-destructive">{formatBRLMasked(expenseMonthTotal, isHidden)}</div>
-          <p className="text-xs text-muted-foreground mt-1">{t("expensesHint")}</p>
-        </CardContent>
-      </Card>
-
-      <Card className="surface-card rounded-2xl">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground">{t("balance")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className={`text-2xl lg:text-3xl font-bold ${balanceTone(economyMonthTotal)}`}>
-            {formatBRLMasked(economyMonthTotal, isHidden)}
-          </div>
-          <p className="text-xs text-muted-foreground mt-1">{t("balanceHint")}</p>
-        </CardContent>
-      </Card>
-    </div>
+    <dl className="mb-5 flex flex-wrap gap-x-10 gap-y-3">
+      {figures.map((figure) => (
+        <div key={figure.key} data-summary={figure.key}>
+          <dt className="text-[13px] text-muted-foreground">{figure.label}</dt>
+          <dd className={cn("text-2xl tabular-nums", figure.tone)}>{formatBRLMasked(figure.value, isHidden)}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

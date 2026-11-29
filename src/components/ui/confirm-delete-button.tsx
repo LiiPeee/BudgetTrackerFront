@@ -26,7 +26,7 @@ export function ConfirmDeleteButton({ label, title, description, onConfirm }: Co
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" size="icon" className="rounded-full hover:scale-105 transition-transform" aria-label={label}>
+        <Button variant="ghost" size="icon" className="rounded-full transition-transform" aria-label={label}>
           <Trash2 className="w-4 h-4 text-destructive" />
         </Button>
       </AlertDialogTrigger>

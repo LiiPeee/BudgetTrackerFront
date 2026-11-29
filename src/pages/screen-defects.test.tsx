@@ -41,7 +41,7 @@ describe("nome da categoria na tela", () => {
     await i18n.changeLanguage("en");
     render(
       <TransactionsPaginatedTable
-        transactions={[{ id: 1, name: "Sofá", description: "", amount: 50, typeTransaction: 1, category: { id: 3, name: "CONFORTO" } }]}
+        transactions={[{ id: 1, name: "Sofá", description: "", amount: 50, typeTransaction: 1, recurrence: "Não", contact: { id: 1, name: "Loja" }, category: { id: 3, name: "CONFORTO" } }]}
         currentPage={1}
         totalPages={1}
         totalRecords={1}

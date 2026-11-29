@@ -48,7 +48,7 @@ const CdbHistory = () => {
     <div className="page-shell">
       <Header />
 
-      <main className="container mx-auto px-4 py-8 lg:py-10">
+      <main className="mx-auto w-full max-w-7xl px-4 py-5 md:px-8 md:py-6">
         <PageHeader
           title={
             <>
@@ -56,10 +56,9 @@ const CdbHistory = () => {
               <Badge variant="secondary">{preset.ticker}</Badge>
             </>
           }
-          subtitle={t("pageSubtitle")}
           action={
             <Link to="/stocks">
-              <Button variant="outline" className="gap-2 rounded-xl border-glass">
+              <Button variant="outline" className="gap-2 rounded-lg border-border">
                 <ChevronLeft className="w-4 h-4" />
                 {t("viewPortfolio")}
               </Button>
@@ -68,7 +67,7 @@ const CdbHistory = () => {
         />
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-          <Card className="surface-card rounded-2xl reveal-up stagger-1 self-start">
+          <Card className="surface-card rounded-lg self-start">
             <CardHeader>
               <CardTitle className="text-base font-semibold">{t("investmentTitle")}</CardTitle>
             </CardHeader>
@@ -103,7 +102,7 @@ const CdbHistory = () => {
 
           <div className="flex flex-col gap-6">
             {accruedSummary && (
-              <Card className="surface-card rounded-2xl reveal-up stagger-1 border-success/20 bg-gradient-to-br from-success/5 to-success/10">
+              <Card className="surface-card rounded-lg border-success/20">
                 <CardHeader>
                   <CardTitle className="text-base font-semibold">{t("accruedTitle")}</CardTitle>
                   <p className="text-xs text-muted-foreground">{t("accruedRateAssumption")}</p>
@@ -129,7 +128,7 @@ const CdbHistory = () => {
               </Card>
             )}
 
-            <Card className="surface-card rounded-2xl reveal-up stagger-2">
+            <Card className="surface-card rounded-lg">
               <CardHeader className="flex flex-row items-center justify-between space-y-0">
                 <CardTitle className="text-base font-semibold">{t("historyTitle")}</CardTitle>
                 <Tabs value={historyView} onValueChange={(v) => setHistoryView(v as "daily" | "monthly")}>
