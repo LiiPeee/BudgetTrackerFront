@@ -57,7 +57,7 @@ export function TransactionsFiltersCard({
           <div className="space-y-2 focus-premium rounded-xl p-1">
             <label className="text-sm font-medium">{t("month")}</label>
             <Select value={month} onValueChange={onChangeMonth}>
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("month")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -90,7 +90,7 @@ export function TransactionsFiltersCard({
           <div className="space-y-2 focus-premium rounded-xl p-1">
             <label className="text-sm font-medium">{t("colCategory")}</label>
             <Select value={filterCategory} onValueChange={onChangeCategory}>
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("colCategory")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -109,7 +109,7 @@ export function TransactionsFiltersCard({
           <div className="space-y-2 focus-premium rounded-xl p-1">
             <label className="text-sm font-medium">{t("type")}</label>
             <Select value={filterType} onValueChange={onChangeType}>
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("type")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -123,7 +123,7 @@ export function TransactionsFiltersCard({
           <div className="space-y-2 focus-premium rounded-xl p-1">
             <label className="text-sm font-medium">{t("contact")}</label>
             <Select value={filterContact} onValueChange={onChangeContact}>
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("contact")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -140,7 +140,7 @@ export function TransactionsFiltersCard({
           <div className="space-y-2 focus-premium rounded-xl p-1">
             <label className="text-sm font-medium">{t("filterPaidLabel")}</label>
             <Select value={filterPaid} onValueChange={onChangePaid}>
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("filterPaidLabel")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -154,7 +154,7 @@ export function TransactionsFiltersCard({
           <div className="space-y-2 focus-premium rounded-xl p-1">
             <label className="text-sm font-medium">{t("filterInstallmentsLabel")}</label>
             <Select value={filterInstallments} onValueChange={onChangeInstallments}>
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("filterInstallmentsLabel")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

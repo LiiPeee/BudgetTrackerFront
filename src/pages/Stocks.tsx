@@ -93,7 +93,7 @@ const Stocks = () => {
             </label>
             <div className="relative w-24">
               <Input
-                id="currentCdiRate"
+                id="currentCdiRate" inputMode="decimal"
                 className="pr-7 rounded-xl border-glass bg-card/70"
                 value={cdiRateInput}
                 onChange={(e) => setCdiRateInput(e.target.value)}
