@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form } from "@/components/ui/form";
 import { FormTextField } from "@/components/ui/form-text-field";
@@ -8,8 +9,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { loginSchema, type SignInRequest, type SignUpRequest, signUpSchema } from "@/helper/auth";
 import { useAuthForm } from "@/hooks/auth/use-auth-form";
 import { useToast } from "@/hooks/use-toast";
+import { platform } from "@/platform";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { GoogleLogin } from "@react-oauth/google";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -18,11 +21,38 @@ import { Link } from "react-router-dom";
 // quando VITE_CLIENT_ID existe). Sem o clientId, o botão não é renderizado.
 const hasGoogleClientId = Boolean(import.meta.env.VITE_CLIENT_ID);
 
+/** No app o login abre o seletor de contas do aparelho. */
+function NativeGoogleButton({ onCredential, onError }: { onCredential: (idToken: string) => void; onError: () => void }) {
+  const { t } = useTranslation("auth");
+  const [isOpening, setIsOpening] = useState(false);
+
+  const signIn = async () => {
+    setIsOpening(true);
+    try {
+      const idToken = await platform.externalAuth.signInWithGoogle();
+      if (idToken) onCredential(idToken);
+    } catch {
+      onError();
+    } finally {
+      setIsOpening(false);
+    }
+  };
+
+  return (
+    <Button type="button" variant="outline" className="w-full rounded-xl" disabled={isOpening} onClick={() => void signIn()}>
+      {t("continueWithGoogle")}
+    </Button>
+  );
+}
+
 function GoogleAuthButton({ onCredential }: { onCredential: (idToken: string) => void }) {
   const { t, i18n } = useTranslation("auth");
   const { toast } = useToast();
 
-  if (!hasGoogleClientId) return null;
+  const isNative = platform.externalAuth.hasNativeGoogle();
+  if (!isNative && !hasGoogleClientId) return null;
+  const failed = () =>
+    toast({ title: t("toast.googleErrorTitle"), description: t("toast.googleButtonErrorDescription"), variant: "destructive" });
 
   return (
     <>
@@ -31,19 +61,23 @@ function GoogleAuthButton({ onCredential }: { onCredential: (idToken: string) =>
         <span className="text-xs text-muted-foreground">{t("or")}</span>
         <span className="h-px flex-1 bg-border" />
       </div>
-      <div className="flex justify-center">
-        <GoogleLogin
-          onSuccess={(credential) => {
-            if (credential.credential) onCredential(credential.credential);
-          }}
-          onError={() => toast({ title: t("toast.googleErrorTitle"), description: t("toast.googleButtonErrorDescription"), variant: "destructive" })}
-          theme="outline"
-          size="large"
-          text="continue_with"
-          shape="rectangular"
-          locale={i18n.resolvedLanguage}
-        />
-      </div>
+      {isNative ? (
+        <NativeGoogleButton onCredential={onCredential} onError={failed} />
+      ) : (
+        <div className="flex justify-center">
+          <GoogleLogin
+            onSuccess={(credential) => {
+              if (credential.credential) onCredential(credential.credential);
+            }}
+            onError={failed}
+            theme="outline"
+            size="large"
+            text="continue_with"
+            shape="rectangular"
+            locale={i18n.resolvedLanguage}
+          />
+        </div>
+      )}
     </>
   );
 }
@@ -86,7 +120,7 @@ export default function Auth() {
             <TabsContent value="login" className="space-y-4 mt-4">
               <Form {...loginForm}>
                 <form onSubmit={loginForm.handleSubmit(handleSignIn)} className="space-y-4">
-                  <FormTextField control={loginForm.control} name="email" label={t("email")} type="email" placeholder={t("emailPlaceholder")} />
+                  <FormTextField control={loginForm.control} name="email" label={t("email")} type="email" autoComplete="email" placeholder={t("emailPlaceholder")} />
 
                   <PasswordField control={loginForm.control} name="password" label={t("password")} placeholder={t("passwordPlaceholder")} />
 
@@ -106,9 +140,9 @@ export default function Auth() {
             <TabsContent value="signup" className="space-y-4 mt-4">
               <Form {...signupForm}>
                 <form onSubmit={signupForm.handleSubmit(handleSignUp)} className="space-y-4">
-                  <FormTextField control={signupForm.control} name="firstName" label={t("firstName")} placeholder={t("firstNamePlaceholder")} />
-                  <FormTextField control={signupForm.control} name="lastName" label={t("lastName")} placeholder={t("lastNamePlaceholder")} />
-                  <FormTextField control={signupForm.control} name="email" label={t("email")} type="email" placeholder={t("emailPlaceholder")} />
+                  <FormTextField control={signupForm.control} name="firstName" autoComplete="given-name" label={t("firstName")} placeholder={t("firstNamePlaceholder")} />
+                  <FormTextField control={signupForm.control} name="lastName" autoComplete="family-name" label={t("lastName")} placeholder={t("lastNamePlaceholder")} />
+                  <FormTextField control={signupForm.control} name="email" label={t("email")} type="email" autoComplete="email" placeholder={t("emailPlaceholder")} />
 
                   <PasswordField control={signupForm.control} name="password" label={t("password")} placeholder={t("signupPasswordPlaceholder")}>
                     <PasswordStrengthIndicator password={signupPassword} />
