@@ -1,4 +1,4 @@
-package app.budgettracker.mobile;
+package app.granaemdia.mobile;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

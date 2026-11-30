@@ -137,13 +137,15 @@ jobs:
           SIGNED_WITH: ${{ needs.release.outputs.signed_with }}
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::versão inválida"; exit 1; }
-          mv app-release.apk controle-financeiro.apk
-          title="Controle Financeiro $VERSION"
+          mv app-release.apk grana-em-dia.apk
+          # Nome anterior do arquivo: mantém funcionando os links já enviados.
+          cp grana-em-dia.apk controle-financeiro.apk
+          title="Grana em Dia $VERSION"
           notes="App Android. Instalação: veja o README."
           if [ "$SIGNED_WITH" != "release" ]; then
             title="$title (teste)"
             notes="Versão de teste do app Android. Para instalar uma versão mais nova, desinstale esta antes; seus dados ficam no servidor."
           fi
-          notes="$notes"$'\n\n'"SHA-256: $(sha256sum controle-financeiro.apk | cut -d' ' -f1)"
-          gh release create "app-v$VERSION-${GITHUB_RUN_NUMBER}" controle-financeiro.apk \
+          notes="$notes"$'\n\n'"SHA-256: $(sha256sum grana-em-dia.apk | cut -d' ' -f1)"
+          gh release create "app-v$VERSION-${GITHUB_RUN_NUMBER}" grana-em-dia.apk controle-financeiro.apk \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$title" --notes "$notes" --latest

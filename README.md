@@ -1,10 +1,10 @@
-# Controle Financeiro Pessoal
+# Grana em Dia
 
 Aplicação web para controle de finanças pessoais — gerencie receitas, despesas, contatos e visualize relatórios com gráficos interativos.
 
 ## 📱 Instalar no Android
 
-**[⬇️ Baixar o app (APK)](https://github.com/LiiPeee/BudgetTrackerFront/releases/latest/download/controle-financeiro.apk)**
+**[⬇️ Baixar o app (APK)](https://github.com/LiiPeee/BudgetTrackerFront/releases/latest/download/grana-em-dia.apk)**
 
 No celular (Android 7 ou mais novo):
 

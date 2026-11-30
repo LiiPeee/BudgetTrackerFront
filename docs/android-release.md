@@ -2,7 +2,7 @@
 
 ## 1. Antes do primeiro envio: nome e identificador
 
-O identificador (`app.budgettracker.mobile`, provisório) **não pode mudar** depois do primeiro envio
+O identificador (`app.granaemdia.mobile`, provisório) **não pode mudar** depois do primeiro envio
 à Play Store. Para trocar, altere nos quatro lugares:
 
 | Arquivo | O quê |
@@ -68,7 +68,7 @@ nele. Depois de criar a chave, publique no front o arquivo `public/.well-known/a
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "app.budgettracker.mobile",
+      "package_name": "app.granaemdia.mobile",
       "sha256_cert_fingerprints": ["SHA-256 DA CHAVE", "SHA-256 DA CHAVE DA PLAY STORE"]
     }
   }
