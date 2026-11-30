@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Controle Financeiro",
+    "appName": "Grana em Dia",
     "appTagline": "Painel de gestão pessoal",
     "logout": "Sair",
     "loggingOut": "Saindo...",
@@ -45,7 +45,7 @@
     "lockedTitle": "App bloqueado",
     "unlock": "Desbloquear",
     "usePassword": "Entrar com a senha",
-    "unlockReason": "Desbloquear o Controle Financeiro",
+    "unlockReason": "Desbloquear o Grana em Dia",
     "screenErrorTitle": "Não foi possível abrir esta tela",
     "screenErrorDescription": "Verifique sua conexão e tente de novo.",
     "today": "Hoje",

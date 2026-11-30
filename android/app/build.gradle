@@ -4,10 +4,10 @@ apply plugin: 'com.android.application'
 def keystoreFile = System.getenv("ANDROID_KEYSTORE_FILE")
 
 android {
-    namespace = "app.budgettracker.mobile"
+    namespace = "app.granaemdia.mobile"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.budgettracker.mobile"
+        applicationId "app.granaemdia.mobile"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode((System.getenv("APP_VERSION_CODE") ?: "1").toInteger())

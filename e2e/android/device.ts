@@ -6,7 +6,7 @@ import { inflateSync } from "node:zlib";
 import type { Account } from "../support/api";
 import { API_PORT } from "../support/env";
 
-export const APP = "app.budgettracker.mobile";
+export const APP = "app.granaemdia.mobile";
 const APK = "android/app/build/outputs/apk/debug/app-debug.apk";
 const SCREENSHOTS = "test-results/android";
 

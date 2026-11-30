@@ -1,17 +1,17 @@
 # Ficha da loja (rascunho)
 
-Textos para o Google Play. Nome provisório: ajuste quando definir o definitivo. Limites do Play:
+Textos para o Google Play. Limites do Play:
 título 30 caracteres, descrição curta 80, descrição completa 4000.
 
 ## pt-BR
 
-**Título:** Controle Financeiro
+**Título:** Grana em Dia: Finanças
 
-**Descrição curta:** Receitas, despesas, parcelas e orçamentos em um só lugar.
+**Descrição curta:** Controle financeiro pessoal: gastos, contas a pagar e orçamento do mês.
 
 **Descrição completa:**
 
-Organize seu dinheiro sem planilhas.
+Controle financeiro pessoal sem complicação, com a grana em dia.
 
 • Lance receitas e despesas, à vista ou parceladas
 • Defina orçamentos por categoria e receba alerta ao passar do limite
@@ -25,7 +25,7 @@ Em português, inglês e espanhol. Seus dados podem ser excluídos a qualquer mo
 
 ## en
 
-**Title:** Controle Financeiro
+**Title:** Grana em Dia: Finance
 
 **Short description:** Income, expenses, installments and budgets in one place.
 
@@ -45,7 +45,7 @@ In Portuguese, English and Spanish. You can delete your data at any time from th
 
 ## es
 
-**Título:** Controle Financeiro
+**Título:** Grana em Dia: Finanças
 
 **Descripción breve:** Ingresos, gastos, cuotas y presupuestos en un solo lugar.
 

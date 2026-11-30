@@ -1,4 +1,4 @@
-package app.budgettracker.mobile;
+package app.granaemdia.mobile;
 
 import android.graphics.Color;
 import com.getcapacitor.Plugin;
