@@ -81,6 +81,10 @@ mesmo de `FrontEndUrl` na API. Sem o arquivo, o link continua abrindo no navegad
 
 ## 6. Gerar o pacote
 
+Para o link de download do README, marque **publish** ao rodar o workflow: o APK vira uma versão em
+Releases. Enquanto a chave não estiver cadastrada, sai assinado com uma chave descartável e marcado
+como teste. A versão informada precisa ser igual ou maior que `App__MinimumVersion` da API.
+
 Actions > **Android release** > Run workflow, informando a versão (ex.: `1.0.0`). O artefato traz o
 `.aab` (para a Play Store) e um `.apk` assinado (para instalar direto no aparelho).
 

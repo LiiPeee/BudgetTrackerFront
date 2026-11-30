@@ -2,6 +2,20 @@
 
 Aplicação web para controle de finanças pessoais — gerencie receitas, despesas, contatos e visualize relatórios com gráficos interativos.
 
+## 📱 Instalar no Android
+
+**[⬇️ Baixar o app (APK)](https://github.com/LiiPeee/BudgetTrackerFront/releases/latest/download/controle-financeiro.apk)**
+
+No celular (Android 7 ou mais novo):
+
+1. Toque no link acima e baixe o arquivo.
+2. Abra o arquivo baixado. O Android vai pedir para permitir a instalação por esse navegador: permita.
+3. Toque em **Instalar** e abra o app. É preciso criar uma conta (ou usar a sua) e ter internet.
+
+É uma **versão de teste**, fora da Play Store: o aparelho pode avisar que o app é de origem
+desconhecida. Para instalar uma versão mais nova, desinstale a anterior antes; seus dados ficam no
+servidor. As versões publicadas estão em [Releases](https://github.com/LiiPeee/BudgetTrackerFront/releases).
+
 ## 🚀 Tecnologias
 
 - **React 18** + **TypeScript**
