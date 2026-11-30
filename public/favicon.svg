@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72">
+  <!-- Marca "Grana em Dia": moeda com o visto de conta em dia. Grade de 108 do ícone adaptável. -->
+  <rect id="background" x="18" y="18" width="72" height="72" rx="16" fill="#085041"/>
+  <g id="mark">
+    <circle cx="54" cy="54" r="27" fill="#F2C14E"/>
+    <circle cx="54" cy="54" r="21" fill="none" stroke="#085041" stroke-width="1.6" opacity=".35"/>
+    <path d="M42 55l8.5 8.5L67 46" fill="none" stroke="#085041" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
